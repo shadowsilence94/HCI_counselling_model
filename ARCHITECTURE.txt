@@ -1,0 +1,194 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              PEER TO PEER COUNSELLING TRAINING PLATFORM                      ║
+║                         Architecture Diagram                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              FRONTEND (Browser)                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐  ┌─────────────────────────────────────┐                 │
+│  │   SIDEBAR    │  │         MAIN CONTENT AREA           │                 │
+│  ├──────────────┤  ├─────────────────────────────────────┤                 │
+│  │              │  │  Header: "Peer to Peer Counselling" │                 │
+│  │ + New        │  │  Team: Only Human                   │                 │
+│  │   Session    │  ├─────────────────────────────────────┤                 │
+│  │              │  │  Controls Bar:                      │                 │
+│  │ Session 1    │  │  [Empathy] [Tone] [Gender] [Age]   │                 │
+│  │ Session 2    │  │  [Export PDF]                       │                 │
+│  │ Session 3    │  ├─────────────────────────────────────┤                 │
+│  │              │  │  Chat Area:                         │                 │
+│  │              │  │  ┌───────────────────────────┐      │                 │
+│  │              │  │  │ Patient: Message...       │      │                 │
+│  │              │  │  │ Psychiatrist: Response... │      │                 │
+│  │              │  │  │ ★★★★★ (Rating)           │      │                 │
+│  │              │  │  └───────────────────────────┘      │                 │
+│  │              │  ├─────────────────────────────────────┤                 │
+│  │              │  │  Input: [Type message...] [Send]    │                 │
+│  └──────────────┘  └─────────────────────────────────────┘                 │
+│                                                                              │
+└──────────────────────────────┬───────────────────────────────────────────────┘
+                               │ HTTP/JSON
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          BACKEND (Flask Server)                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │                         API ROUTES                                  │    │
+│  ├────────────────────────────────────────────────────────────────────┤    │
+│  │  GET  /                    → Serve UI                              │    │
+│  │  GET  /sessions            → List sessions                         │    │
+│  │  POST /session/create      → Create session                        │    │
+│  │  GET  /session/<id>        → Get session                           │    │
+│  │  DEL  /session/<id>        → Delete session                        │    │
+│  │  POST /session/<id>/settings → Update settings                     │    │
+│  │  POST /chat/<id>           → Send message, get AI response         │    │
+│  │  POST /message/<id>/<msg>/rate → Rate message                      │    │
+│  │  GET  /session/<id>/export → Export HTML                           │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │                    BUSINESS LOGIC                                   │    │
+│  ├────────────────────────────────────────────────────────────────────┤    │
+│  │  • generate_system_prompt(empathy, tone, gender, age)             │    │
+│  │  • Build conversation history (last 10 messages)                   │    │
+│  │  • Store sessions in memory (dict)                                 │    │
+│  │  • Generate HTML export with statistics                            │    │
+│  │  • Calculate ratings and averages                                  │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────┐    │
+│  │                    IN-MEMORY STORAGE                                │    │
+│  ├────────────────────────────────────────────────────────────────────┤    │
+│  │  sessions = {                                                       │    │
+│  │    "1": {                                                          │    │
+│  │      "name": "Session 1",                                         │    │
+│  │      "created": "2025-11-09 11:30:00",                           │    │
+│  │      "messages": [...],                                           │    │
+│  │      "settings": {                                                │    │
+│  │        "empathy": "cognitive",                                    │    │
+│  │        "tone": "formal",                                          │    │
+│  │        "gender": "neutral",                                       │    │
+│  │        "age": "adult"                                             │    │
+│  │      }                                                             │    │
+│  │    }                                                               │    │
+│  │  }                                                                  │    │
+│  └────────────────────────────────────────────────────────────────────┘    │
+│                                                                              │
+└──────────────────────────────┬───────────────────────────────────────────────┘
+                               │ HTTPS POST
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    GOOGLE GEMINI 2.0 FLASH API                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  Endpoint: generativelanguage.googleapis.com/v1/models/gemini-2.0-flash    │
+│                                                                              │
+│  Input:                                    Output:                          │
+│  ┌──────────────────────────┐            ┌─────────────────────────┐       │
+│  │ {                        │            │ {                       │       │
+│  │   "contents": [{         │   ──────>  │   "candidates": [{      │       │
+│  │     "parts": [{          │            │     "content": {        │       │
+│  │       "text": "prompt"   │            │       "parts": [{       │       │
+│  │     }]                   │            │         "text": "resp"  │       │
+│  │   }]                     │            │       }]                │       │
+│  │ }                        │            │     }                   │       │
+│  └──────────────────────────┘            │   }]                    │       │
+│                                          │ }                       │       │
+│                                          └─────────────────────────┘       │
+│                                                                              │
+│  Features:                                                                   │
+│  • 1M token input limit                                                     │
+│  • 8K token output limit                                                    │
+│  • Fast inference (2-3 sec)                                                 │
+│  • Context-aware responses                                                  │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           DATA FLOW DIAGRAM                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+User Action              Backend Processing              AI Processing
+─────────────            ──────────────────              ─────────────
+
+1. Create Session
+   │
+   ├─────────────────> Generate session ID
+   │                   Store in memory
+   │                   Return session data
+   │<─────────────────
+   │
+   Display in sidebar
+
+2. Update Settings
+   │
+   ├─────────────────> Update session.settings
+   │<─────────────────
+   │
+   Settings applied
+
+3. Send Message
+   │
+   ├─────────────────> Add user message
+   │                   Build conversation history
+   │                   Generate system prompt
+   │                   ├──────────────────────> Format prompt
+   │                   │                        Process with AI
+   │                   │                        Generate response (1-2 sentences)
+   │                   │<──────────────────────
+   │                   Add AI message
+   │                   Return response
+   │<─────────────────
+   │
+   Display message
+   Show rating stars
+
+4. Rate Message
+   │
+   ├─────────────────> Update message.rating
+   │<─────────────────
+   │
+   Update stars
+
+5. Export Session
+   │
+   ├─────────────────> Generate HTML
+   │                   Calculate statistics
+   │                   Format transcript
+   │                   Return HTML file
+   │<─────────────────
+   │
+   Download file
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         DEPLOYMENT ARCHITECTURE                               ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Development:                              Production:
+────────────                              ───────────
+
+┌──────────────┐                         ┌──────────────────┐
+│   Localhost  │                         │  Cloud Platform  │
+│   Port 5001  │                         │  (Render/Railway)│
+│              │                         │                  │
+│  Flask Dev   │                         │   Gunicorn       │
+│  Server      │                         │   Workers        │
+│              │                         │                  │
+│  In-Memory   │                         │   PostgreSQL     │
+│  Storage     │                         │   Database       │
+│              │                         │                  │
+│  .env file   │                         │   Environment    │
+│              │                         │   Variables      │
+└──────────────┘                         └──────────────────┘
+      │                                           │
+      └───────────────────┬───────────────────────┘
+                          │
+                    ┌─────▼─────┐
+                    │  Google   │
+                    │  Gemini   │
+                    │    API    │
+                    └───────────┘
