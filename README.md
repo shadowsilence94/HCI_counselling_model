@@ -17,6 +17,7 @@ A full-stack AI-powered counselling training platform using Google Gemini 2.0 Fl
 - **Short Responses**: AI gives 1-2 sentence responses, mimicking real counselling conversation flow
 - **Rating System**: Rate each psychiatrist response with 1-5 stars for evaluation
 - **Export to HTML**: Download session transcripts with statistics (can be printed to PDF)
+- **📱 Fully Responsive**: Works perfectly on desktop, tablet, and mobile devices
 
 ### UI/UX
 - Left sidebar with session list showing message counts
@@ -24,6 +25,11 @@ A full-stack AI-powered counselling training platform using Google Gemini 2.0 Fl
 - Color-coded messages (user in blue, bot in white)
 - Responsive controls for all settings
 - Professional gradient design
+- **Mobile Features**:
+  - Hamburger menu for sidebar (☰)
+  - Touch-optimized interface
+  - Adaptive layouts for all screen sizes
+  - Landscape mode support
 
 ## 🚀 Setup Instructions
 
@@ -44,31 +50,45 @@ python app.py
 ```
 
 ### 4. Access Application
-Open your browser to: **http://localhost:5001**
+
+**Desktop/Laptop**: http://localhost:5001
+
+**Mobile (same network)**:
+1. Find your IP address: `ipconfig` (Windows) or `ifconfig` (Mac/Linux)
+2. On mobile browser: `http://YOUR_IP:5001`
+
+**Responsive Testing**: Use browser DevTools (F12) → Toggle device toolbar (Ctrl+Shift+M)
 
 ## 📖 User Guide
 
 ### Starting a Session
-1. Click "**+ New Session**" button in sidebar
-2. Enter a session name
-3. Configure settings (Empathy model, Tone, Gender, Age)
-4. Start chatting!
+1. **Desktop**: Click "**+ New Session**" button in sidebar
+2. **Mobile**: Tap hamburger menu (☰) → Tap "**+ New Session**"
+3. Enter a session name
+4. Configure settings (Empathy model, Tone, Gender, Age)
+5. Start chatting!
+
+### Mobile Navigation
+- **Open Menu**: Tap ☰ button in top-left
+- **Close Menu**: Tap outside sidebar or select a session
+- **Switch Session**: Tap any session in the list
+- **Delete Session**: Tap × next to session name
 
 ### Switching Settings
 You can change empathy model, tone, gender, or age at any time during the session. The AI will adapt its responses accordingly.
 
 ### Rating Responses
-- Click stars below any psychiatrist response to rate it (1-5 stars)
+- Click/tap stars below any psychiatrist response to rate it (1-5 stars)
 - Ratings are saved and included in statistics
 
 ### Exporting Sessions
-- Click "**📄 Export PDF**" button in top controls
+- Click/tap "**📄 Export PDF**" button in top controls
 - Downloads an HTML file with full transcript and statistics
 - Open HTML file and use browser's Print → Save as PDF to get PDF
 
 ### Managing Sessions
-- Click any session in sidebar to load it
-- Click **×** next to session name to delete it
+- Click/tap any session in sidebar to load it
+- Click/tap **×** next to session name to delete it
 - All conversations are preserved until deleted
 
 ## 🔧 Technical Details
