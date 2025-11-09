@@ -682,6 +682,8 @@
                 
                 <button class="export-btn" onclick="endSession()">🏁 End Session</button>
                 <button class="export-btn" onclick="exportSession()" style="background: #28a745;">📄 Export Report</button>
+                <button class="export-btn" onclick="exportSessionCSV()" style="background: #17a2b8;">📊 Export CSV</button>
+                <button class="export-btn" onclick="exportAllSessionsCSV()" style="background: #6f42c1;">📈 Export All Data</button>
                 <button class="export-btn" onclick="logout()" style="background: #dc3545;">🚪 Logout</button>
             </div>
             
@@ -1212,6 +1214,22 @@
             }
             
             window.location.href = `/session/${currentSessionId}/export`;
+        }
+
+        async function exportSessionCSV() {
+            if (!currentSessionId) {
+                alert('No session selected');
+                return;
+            }
+            
+            window.location.href = `/export/csv/session/${currentSessionId}`;
+        }
+
+        async function exportAllSessionsCSV() {
+            const confirmed = confirm('Export all completed sessions for JASP analysis? This will include all survey data and behavioral metrics.');
+            if (!confirmed) return;
+            
+            window.location.href = '/export/csv/all-sessions';
         }
 
         document.getElementById('sendBtn').addEventListener('click', sendMessage);

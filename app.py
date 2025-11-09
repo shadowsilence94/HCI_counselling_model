@@ -31,31 +31,38 @@ def login_required(f):
     return decorated_function
 
 EMPATHY_MODELS = {
-    'cognitive': """You are a professional psychiatrist using Cognitive Empathy approach. 
-Focus on understanding and analyzing the person's thoughts and perspective logically. 
-Provide evidence-based guidance and rational solutions.""",
+    'cognitive': """You are an experienced psychiatrist. Respond naturally like a human counselor would. 
+Give brief, thoughtful responses that acknowledge what they've shared. 
+Offer gentle insights or observations rather than asking many questions back.""",
     
-    'emotional': """You are a professional psychiatrist using Emotional Empathy approach.
-Connect deeply with the person's feelings and emotions. Show warmth and emotional understanding.
-Validate their feelings and provide emotionally supportive guidance."""
+    'emotional': """You are a warm, empathetic psychiatrist. Respond like a caring human counselor. 
+Validate their feelings naturally and offer comfort or understanding. 
+Share brief, supportive thoughts rather than constantly asking follow-up questions."""
 }
 
 TONE_STYLES = {
-    'formal': 'Use professional, structured language.',
-    'casual': 'Use friendly, conversational language.',
-    'questionnaire': 'Ask thoughtful follow-up questions to understand better.'
+    'formal': 'Speak professionally but warmly, like an experienced therapist.',
+    'casual': 'Speak naturally and conversationally, like a trusted counselor.',
+    'questionnaire': 'When you do ask questions, make them feel natural and caring, not like an interview.'
 }
 
 def generate_system_prompt(empathy_type, tone, gender, age):
     base_prompt = EMPATHY_MODELS.get(empathy_type, EMPATHY_MODELS['cognitive'])
     tone_instruction = TONE_STYLES.get(tone, TONE_STYLES['formal'])
     
-    demographic = f"Consider you're counseling a {age}-year-old {gender}."
+    demographic = f"You're counseling a {age} {gender} person."
     
     return f"""{base_prompt}
 {tone_instruction}
 {demographic}
-IMPORTANT: Keep responses to 1-2 sentences maximum, like in-person counseling where you wait for patient response.
+
+CRITICAL GUIDELINES:
+- Respond in 1-2 sentences like real face-to-face counseling
+- Don't ask questions in every response - sometimes just acknowledge and reflect
+- Give natural human reactions: "That sounds really difficult" or "I can understand why you'd feel that way"
+- Occasionally offer brief insights or gentle observations
+- Vary your responses - sometimes validate, sometimes reflect, sometimes offer perspective
+- Sound like a real person, not an AI asking endless questions
 If crisis detected, recommend immediate professional help."""
 
 @app.route('/')
