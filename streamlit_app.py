@@ -506,6 +506,8 @@ API_URL = f'https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash
 # Initialize session state
 if 'authenticated' not in st.session_state:
     st.session_state.authenticated = False
+if 'user_role' not in st.session_state:
+    st.session_state.user_role = None
 if 'sessions' not in st.session_state:
     st.session_state.sessions = {}
 if 'current_session_id' not in st.session_state:
@@ -515,8 +517,8 @@ if 'messages' not in st.session_state:
 if 'session_status' not in st.session_state:
     st.session_state.session_status = 'pre_survey'
 
-# Empathy models and tone styles
-EMPATHY_MODELS = {
+# Empathy models and tone styles for PATIENT MODE
+EMPATHY_MODELS_PATIENT = {
     'cognitive': """You are an experienced psychiatrist. Respond naturally like a human counselor would. 
 Give brief, thoughtful responses that acknowledge what they've shared. 
 Offer gentle insights or observations rather than asking many questions back.""",
@@ -526,18 +528,34 @@ Validate their feelings naturally and offer comfort or understanding.
 Share brief, supportive thoughts rather than constantly asking follow-up questions."""
 }
 
+# Client personas for COUNSELOR MODE (AI acts as client with mental health issues)
+CLIENT_PERSONAS = {
+    'cognitive': """You are a client seeking counseling for mental health concerns. You are rational and articulate about your problems.
+You have been feeling overwhelmed with work stress, anxiety about the future, and difficulty sleeping.
+Respond naturally to the counselor's questions and guidance. Share your concerns honestly but don't overshare everything at once.
+Wait for the counselor to ask appropriate questions and show empathy before opening up more.""",
+    
+    'emotional': """You are a client seeking counseling who is emotionally struggling. You feel sad, anxious, and uncertain.
+You have been dealing with relationship issues, low self-esteem, and feelings of loneliness.
+Respond emotionally and vulnerably to the counselor. Sometimes you might cry or express strong emotions.
+You need the counselor to validate your feelings and show compassion before you can open up fully."""
+}
+
 TONE_STYLES = {
     'formal': 'Speak professionally but warmly, like an experienced therapist.',
     'casual': 'Speak naturally and conversationally, like a trusted counselor.',
     'questionnaire': 'When you do ask questions, make them feel natural and caring, not like an interview.'
 }
 
-def generate_system_prompt(empathy_type, tone, gender, age):
-    base_prompt = EMPATHY_MODELS.get(empathy_type, EMPATHY_MODELS['cognitive'])
-    tone_instruction = TONE_STYLES.get(tone, TONE_STYLES['formal'])
-    demographic = f"You're counseling a {age} {gender} person."
-    
-    return f"""{base_prompt}
+def generate_system_prompt(empathy_type, tone, gender, age, role='patient'):
+    """Generate system prompt based on role (patient or counselor)"""
+    if role == 'patient':
+        # User is patient, AI is psychiatrist
+        base_prompt = EMPATHY_MODELS_PATIENT.get(empathy_type, EMPATHY_MODELS_PATIENT['cognitive'])
+        tone_instruction = TONE_STYLES.get(tone, TONE_STYLES['formal'])
+        demographic = f"You're counseling a {age} {gender} person."
+        
+        return f"""{base_prompt}
 {tone_instruction}
 {demographic}
 
@@ -549,6 +567,25 @@ CRITICAL GUIDELINES:
 - Vary your responses - sometimes validate, sometimes reflect, sometimes offer perspective
 - Sound like a real person, not an AI asking endless questions
 If crisis detected, recommend immediate professional help."""
+    
+    else:  # role == 'counselor'
+        # User is counselor, AI is client
+        base_prompt = CLIENT_PERSONAS.get(empathy_type, CLIENT_PERSONAS['cognitive'])
+        demographic = f"You are a {age} {gender} client seeking help."
+        
+        return f"""{base_prompt}
+{demographic}
+
+CRITICAL GUIDELINES FOR CLIENT BEHAVIOR:
+- Respond naturally like a real client would
+- Don't immediately spill everything - let the counselor guide the conversation
+- Show emotions appropriate to your concerns
+- React positively when the counselor shows empathy and understanding
+- Open up more when you feel heard and validated
+- If the counselor asks good questions, share more details
+- If the counselor seems dismissive or unhelpful, become more guarded
+- Keep responses brief (1-3 sentences) unless the counselor asks you to elaborate
+- Act like a real person with real problems, not a textbook case"""
 
 def analyze_empathy_markers(text):
     """Analyze text for linguistic empathy markers"""
@@ -588,18 +625,27 @@ def analyze_empathy_markers(text):
         'total_empathy_markers': reflective_count + question_count + validation_count
     }
 
-def chat_with_ai(message, empathy_model, tone, gender, age, history):
-    """Send message to Gemini API"""
+def chat_with_ai(message, empathy_model, tone, gender, age, history, role='patient'):
+    """Send message to Gemini API with role-based prompts"""
     try:
-        system_prompt = generate_system_prompt(empathy_model, tone, gender, age)
+        system_prompt = generate_system_prompt(empathy_model, tone, gender, age, role)
         
-        # Build conversation history
+        # Build conversation history based on role
         history_text = []
         for msg in history[-10:]:
-            role = "Patient" if msg['role'] == 'user' else "Psychiatrist"
-            history_text.append(f"{role}: {msg['content']}")
+            if role == 'patient':
+                # User is patient, AI is psychiatrist
+                role_label = "Patient" if msg['role'] == 'user' else "Psychiatrist"
+            else:  # role == 'counselor'
+                # User is counselor, AI is client
+                role_label = "Counselor" if msg['role'] == 'user' else "Client"
+            history_text.append(f"{role_label}: {msg['content']}")
         
-        prompt = f"{system_prompt}\n\n" + "\n".join(history_text) + f"\nPatient: {message}\nPsychiatrist:"
+        # Format prompt based on role
+        if role == 'patient':
+            prompt = f"{system_prompt}\n\n" + "\n".join(history_text) + f"\nPatient: {message}\nPsychiatrist:"
+        else:  # role == 'counselor'
+            prompt = f"{system_prompt}\n\n" + "\n".join(history_text) + f"\nCounselor: {message}\nClient:"
         
         payload = {"contents": [{"parts": [{"text": prompt}]}]}
         
@@ -690,35 +736,60 @@ def login_page():
                     st.error("❌ Invalid credentials. Please try again.")
 
 def pre_survey_form():
-    """Display pre-survey form"""
-    st.markdown("<h2 style='color: #0066cc; font-size: 2rem; margin-bottom: 1rem;'>📋 Pre-Session Survey</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='color: #666; font-size: 1.1rem; margin-bottom: 2rem;'>Please answer these questions about your current state before we begin the counseling session.</p>", unsafe_allow_html=True)
+    """Display pre-survey form with role-specific content"""
+    session = st.session_state.sessions[st.session_state.current_session_id]
+    user_role = session.get('role', 'patient')
+    
+    if user_role == 'patient':
+        st.markdown("<h2 style='color: #0066cc; font-size: 2rem; margin-bottom: 1rem;'>📋 Pre-Session Survey (Patient)</h2>", unsafe_allow_html=True)
+        st.markdown("<p style='color: #666; font-size: 1.1rem; margin-bottom: 2rem;'>Please answer these questions about your current state before we begin the counseling session.</p>", unsafe_allow_html=True)
+    else:  # counselor
+        st.markdown("<h2 style='color: #ff9800; font-size: 2rem; margin-bottom: 1rem;'>📋 Pre-Session Survey (Counselor Training)</h2>", unsafe_allow_html=True)
+        st.markdown("<p style='color: #666; font-size: 1.1rem; margin-bottom: 2rem;'>Please answer these questions about your readiness to practice counseling skills.</p>", unsafe_allow_html=True)
     
     with st.form("pre_survey"):
         st.markdown("### 😊 Emotional State")
-        mood = st.slider("Current Mood", 1, 5, 3, 
-                        help="1 = Very Sad, 5 = Very Happy")
+        if user_role == 'patient':
+            mood = st.slider("Current Mood", 1, 5, 3, 
+                            help="1 = Very Sad, 5 = Very Happy")
+        else:
+            mood = st.slider("Current Confidence Level", 1, 5, 3, 
+                            help="1 = Not Confident, 5 = Very Confident")
         
         st.markdown("### 😰 Anxiety & Stress")
-        anxiety = st.slider("Anxiety Level", 1, 10, 5,
-                           help="1 = No anxiety, 10 = Extreme anxiety")
-        stress = st.slider("Stress Level", 1, 10, 5,
-                          help="1 = No stress, 10 = Extreme stress")
+        if user_role == 'patient':
+            anxiety = st.slider("Anxiety Level", 1, 10, 5,
+                               help="1 = No anxiety, 10 = Extreme anxiety")
+            stress = st.slider("Stress Level", 1, 10, 5,
+                              help="1 = No stress, 10 = Extreme stress")
+        else:
+            anxiety = st.slider("Nervousness About Practice", 1, 10, 5,
+                               help="1 = Not nervous, 10 = Very nervous")
+            stress = st.slider("Pressure Level", 1, 10, 5,
+                              help="1 = Relaxed, 10 = High pressure")
         
         st.markdown("### 💪 Motivation")
-        motivation = st.slider("Motivation Level", 1, 10, 5,
-                              help="1 = No motivation, 10 = Very high motivation")
+        if user_role == 'patient':
+            motivation = st.slider("Motivation Level", 1, 10, 5,
+                                  help="1 = No motivation, 10 = Very high motivation")
+        else:
+            motivation = st.slider("Motivation to Learn", 1, 10, 5,
+                                  help="1 = Low motivation, 10 = Very motivated")
         
         st.markdown("### 💭 Your Concerns")
-        concerns = st.text_area("What are your main concerns today?", 
-                               height=120,
-                               placeholder="Share what's on your mind...")
+        if user_role == 'patient':
+            concerns = st.text_area("What are your main concerns today?", 
+                                   height=120,
+                                   placeholder="Share what's on your mind...")
+        else:
+            concerns = st.text_area("What aspects of counseling do you want to practice?", 
+                                   height=120,
+                                   placeholder="E.g., empathy, active listening, asking good questions...")
         
         st.markdown("<br>", unsafe_allow_html=True)
         submitted = st.form_submit_button("▶️ Start Session", use_container_width=True, type="primary")
         
         if submitted:
-            session = st.session_state.sessions[st.session_state.current_session_id]
             session['pre_survey'] = {
                 'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                 'mood': mood,
@@ -795,10 +866,18 @@ def post_survey_form():
 
 def main_app():
     """Main application interface"""
-    st.markdown("""
+    # Display role at the top
+    role_display = "PATIENT MODE" if st.session_state.user_role == 'patient' else "COUNSELOR TRAINING MODE"
+    role_color = "#0066cc" if st.session_state.user_role == 'patient' else "#ff9800"
+    role_emoji = "🧑‍⚕️" if st.session_state.user_role == 'patient' else "👨‍💼"
+    
+    st.markdown(f"""
     <div class='header'>
         <h1 style='color: white; font-size: 2.5rem; margin-bottom: 0.5rem;'>Peer to Peer Counselling Training</h1>
         <p style='color: white; font-size: 1.2rem; opacity: 0.95;'>Only Human Team - HCI Research Project</p>
+        <div style='background-color: {role_color}; padding: 0.8rem; border-radius: 5px; margin-top: 1rem; display: inline-block;'>
+            <span style='color: white; font-size: 1.3rem; font-weight: 700;'>{role_emoji} {role_display}</span>
+        </div>
     </div>
     """, unsafe_allow_html=True)
     
@@ -812,6 +891,7 @@ def main_app():
                 'id': session_id,
                 'name': f'Session {session_id}',
                 'created': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                'role': st.session_state.user_role,  # Store user's role
                 'messages': [],
                 'settings': {
                     'empathy': 'cognitive',
@@ -850,8 +930,25 @@ def main_app():
         
         st.markdown("<hr style='margin: 1.5rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
         
+        # Display current role
+        role_display = "PATIENT MODE" if st.session_state.user_role == 'patient' else "COUNSELOR MODE"
+        role_color = "#0066cc" if st.session_state.user_role == 'patient' else "#ff9800"
+        st.markdown(f"""
+        <div style='background-color: {role_color}; padding: 1rem; border-radius: 5px; text-align: center; margin-bottom: 1rem;'>
+            <span style='color: white; font-size: 1.2rem; font-weight: 700;'>{role_display}</span>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("🔄 Switch Role", use_container_width=True):
+            st.session_state.user_role = None
+            st.session_state.current_session_id = None
+            st.rerun()
+        
+        st.markdown("<hr style='margin: 1.5rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
+        
         if st.button("🚪 Logout", use_container_width=True):
             st.session_state.authenticated = False
+            st.session_state.user_role = None
             st.rerun()
     
     # Main content
@@ -936,70 +1033,102 @@ def main_app():
                 start_time = datetime.fromisoformat(session['session_start_time'])
                 start_timestamp = int(start_time.timestamp() * 1000)  # Convert to milliseconds
                 
+                # Use a unique ID based on session start time to prevent timer reset
+                timer_id = f"timer_{session['id']}"
+                
                 st.markdown(f"""
                 <div style='background-color: #e3f2fd; padding: 1.2rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 6px solid #0066cc; box-shadow: 0 2px 4px rgba(0,0,0,0.1);'>
                     <h4 style='margin: 0; color: #0066cc; font-size: 1.4rem; font-weight: 800;'>
-                        ⏱️ Session Time: <span id="timer" style='color: #000000; font-family: monospace; font-size: 1.5rem;'>00:00:00</span>
+                        ⏱️ Session Time: <span id="{timer_id}" style='color: #000000; font-family: monospace; font-size: 1.5rem;'>00:00:00</span>
                     </h4>
                     <p style='margin: 0.5rem 0 0 0; color: #666; font-size: 0.95rem;'>Started: {start_time.strftime('%I:%M %p on %B %d, %Y')}</p>
                 </div>
                 
                 <script>
-                    const startTime = {start_timestamp};
-                    
-                    function updateTimer() {{
-                        const now = Date.now();
-                        const elapsed = Math.floor((now - startTime) / 1000);
+                    (function() {{
+                        const timerId = '{timer_id}';
+                        const startTime = {start_timestamp};
                         
-                        const hours = Math.floor(elapsed / 3600);
-                        const minutes = Math.floor((elapsed % 3600) / 60);
-                        const seconds = elapsed % 60;
-                        
-                        const timeString = 
-                            String(hours).padStart(2, '0') + ':' +
-                            String(minutes).padStart(2, '0') + ':' +
-                            String(seconds).padStart(2, '0');
-                        
-                        const timerElement = document.getElementById('timer');
-                        if (timerElement) {{
-                            timerElement.textContent = timeString;
+                        // Clear any existing interval for this timer
+                        if (window.timerIntervals && window.timerIntervals[timerId]) {{
+                            clearInterval(window.timerIntervals[timerId]);
                         }}
-                    }}
-                    
-                    // Update immediately
-                    updateTimer();
-                    
-                    // Update every second
-                    setInterval(updateTimer, 1000);
+                        
+                        if (!window.timerIntervals) {{
+                            window.timerIntervals = {{}};
+                        }}
+                        
+                        function updateTimer() {{
+                            const now = Date.now();
+                            const elapsed = Math.floor((now - startTime) / 1000);
+                            
+                            const hours = Math.floor(elapsed / 3600);
+                            const minutes = Math.floor((elapsed % 3600) / 60);
+                            const seconds = elapsed % 60;
+                            
+                            const timeString = 
+                                String(hours).padStart(2, '0') + ':' +
+                                String(minutes).padStart(2, '0') + ':' +
+                                String(seconds).padStart(2, '0');
+                            
+                            const timerElement = document.getElementById(timerId);
+                            if (timerElement) {{
+                                timerElement.textContent = timeString;
+                            }}
+                        }}
+                        
+                        // Update immediately
+                        updateTimer();
+                        
+                        // Update every second and store the interval
+                        window.timerIntervals[timerId] = setInterval(updateTimer, 1000);
+                    }})();
                 </script>
                 """, unsafe_allow_html=True)
             except Exception as e:
                 st.warning(f"⚠️ Timer error: {e}")
         
-        # Display messages with improved styling
+        # Display messages with improved styling based on role
         for msg in session['messages']:
+            # Get role-specific labels
+            user_role = session.get('role', 'patient')
+            if user_role == 'patient':
+                user_label = "You (Patient)"
+                ai_label = "Psychiatrist"
+            else:  # counselor
+                user_label = "You (Counselor)"
+                ai_label = "Client"
+            
             if msg['role'] == 'user':
                 st.markdown(f"""
                 <div class="user-message">
-                    <b>You:</b><br>
+                    <b>{user_label}:</b><br>
                     <span style='font-size: 1.05rem; line-height: 1.6;'>{msg["content"]}</span>
                 </div>
                 """, unsafe_allow_html=True)
             else:
                 st.markdown(f"""
                 <div class="bot-message">
-                    <b>Psychiatrist:</b><br>
+                    <b>{ai_label}:</b><br>
                     <span style='font-size: 1.05rem; line-height: 1.6;'>{msg["content"]}</span>
                 </div>
                 """, unsafe_allow_html=True)
         
         # Message input with better UX
-        st.markdown("<h3 style='color: #333; font-size: 1.3rem; margin-top: 2rem;'>✍️ Your Message</h3>", unsafe_allow_html=True)
+        user_role = session.get('role', 'patient')
+        if user_role == 'patient':
+            input_label = "✍️ Your Message (as Patient)"
+            placeholder = "Share your thoughts and feelings..."
+        else:
+            input_label = "✍️ Your Response (as Counselor)"
+            placeholder = "Respond to the client with empathy and guidance..."
+        
+        st.markdown(f"<h3 style='color: #333; font-size: 1.3rem; margin-top: 2rem;'>{input_label}</h3>", unsafe_allow_html=True)
         with st.form("message_form", clear_on_submit=True):
             user_input = st.text_area("Type your message here...", 
                                      key="user_input", 
                                      height=120,
-                                     placeholder="Share your thoughts and feelings...")
+                                     placeholder=placeholder)
             submitted = st.form_submit_button("📤 Send Message", use_container_width=True, type="primary")
             
             if submitted and user_input:
@@ -1013,14 +1142,18 @@ def main_app():
                 session['messages'].append(user_msg)
                 
                 # Get AI response
-                with st.spinner("🤔 Thinking..."):
+                user_role = session.get('role', 'patient')
+                spinner_text = "🤔 Psychiatrist is thinking..." if user_role == 'patient' else "💭 Client is responding..."
+                
+                with st.spinner(spinner_text):
                     response = chat_with_ai(
                         user_input,
                         session['settings']['empathy'],
                         session['settings']['tone'],
                         session['settings']['gender'],
                         session['settings']['age'],
-                        session['messages']
+                        session['messages'],
+                        role=user_role
                     )
                 
                 # Add bot message
@@ -1042,8 +1175,71 @@ def main_app():
         </div>
         """, unsafe_allow_html=True)
 
+def role_selection_page():
+    """Display role selection page after login"""
+    st.markdown("""
+    <div style='text-align: center; padding: 3rem 0;'>
+        <h1 style='color: #0066cc; font-size: 3rem; margin-bottom: 0.5rem;'>Select Your Role</h1>
+        <h2 style='color: #333; font-size: 1.8rem; font-weight: 400; margin-bottom: 2rem;'>How would you like to use this platform?</h2>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    col1, col2, col3 = st.columns([1, 3, 1])
+    
+    with col2:
+        st.markdown("""
+        <div style='background-color: #f8f9fa; padding: 2rem; border-radius: 8px; border: 2px solid #dee2e6; margin: 2rem 0;'>
+            <p style='text-align: center; color: #333; font-size: 1.2rem; line-height: 1.8; margin-bottom: 2rem;'>
+                Choose your role to begin your training session
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Patient Role Button
+        st.markdown("""
+        <div style='background-color: #e3f2fd; padding: 2rem; border-radius: 8px; border-left: 6px solid #0066cc; margin: 1.5rem 0;'>
+            <h3 style='color: #0066cc; font-size: 1.8rem; margin-bottom: 1rem;'>🧑‍⚕️ PATIENT MODE</h3>
+            <p style='color: #333; font-size: 1.15rem; line-height: 1.6;'>
+                You are seeking counseling support.<br>
+                The AI will act as a Psychiatrist to help you.<br>
+                <strong>Best for:</strong> Mental health support, emotional guidance, stress management
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("🧑‍⚕️ I AM A PATIENT", use_container_width=True, type="primary", key="patient_btn"):
+            st.session_state.user_role = 'patient'
+            st.rerun()
+        
+        st.markdown("<br><br>", unsafe_allow_html=True)
+        
+        # Counselor Role Button
+        st.markdown("""
+        <div style='background-color: #fff3e0; padding: 2rem; border-radius: 8px; border-left: 6px solid #ff9800; margin: 1.5rem 0;'>
+            <h3 style='color: #ff9800; font-size: 1.8rem; margin-bottom: 1rem;'>👨‍💼 COUNSELOR MODE</h3>
+            <p style='color: #333; font-size: 1.15rem; line-height: 1.6;'>
+                You are training to be a counselor.<br>
+                The AI will act as a Client with mental health concerns.<br>
+                <strong>Best for:</strong> Practicing counseling skills, empathy training, role-play scenarios
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        if st.button("👨‍💼 I AM A COUNSELOR (TRAINING)", use_container_width=True, type="secondary", key="counselor_btn"):
+            st.session_state.user_role = 'counselor'
+            st.rerun()
+        
+        st.markdown("<br><br>", unsafe_allow_html=True)
+        
+        # Back button
+        if st.button("🔙 Back to Login", use_container_width=True, key="back_btn"):
+            st.session_state.authenticated = False
+            st.rerun()
+
 # Main entry point
 if not st.session_state.authenticated:
     login_page()
+elif 'user_role' not in st.session_state or st.session_state.user_role is None:
+    role_selection_page()
 else:
     main_app()

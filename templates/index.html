@@ -168,37 +168,54 @@
         }
         
         .control-group label {
-            font-size: 12px;
-            font-weight: normal;
-            color: #333;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000000;
             white-space: nowrap;
             font-family: Georgia, serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         
         .control-group select {
-            padding: 6px 12px;
-            border: 1px solid #999;
-            border-radius: 0;
-            font-size: 13px;
+            padding: 10px 16px;
+            border: 3px solid #333;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #000000;
             background: white;
             font-family: Georgia, serif;
+            min-width: 140px;
+        }
+        
+        .control-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
         }
         
         .export-btn {
-            padding: 8px 16px;
+            padding: 12px 24px;
             background: #555;
             color: white;
-            border: 1px solid #333;
-            border-radius: 0;
+            border: 3px solid #333;
+            border-radius: 4px;
             cursor: pointer;
-            font-size: 13px;
-            font-weight: normal;
+            font-size: 15px;
+            font-weight: 700;
             white-space: nowrap;
             font-family: Georgia, serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
         }
         
         .export-btn:hover {
-            background: #666;
+            background: #667eea;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
         
         .chat-box {
@@ -292,19 +309,24 @@
         }
         
         #sendBtn {
-            padding: 12px 24px;
+            padding: 14px 28px;
             background: #667eea;
             color: white;
-            border: none;
+            border: 3px solid #5568d3;
             border-radius: 25px;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 900;
             cursor: pointer;
             white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
         }
         
         #sendBtn:hover {
             background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
         }
         
         #sendBtn:disabled {
@@ -398,10 +420,12 @@
         
         .form-group label {
             display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 600;
-            font-size: 14px;
+            margin-bottom: 10px;
+            color: #000000;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         
         .form-group input[type="range"] {
@@ -451,22 +475,27 @@
         
         .modal-btn {
             flex: 1;
-            padding: 12px;
+            padding: 16px;
             border: none;
             border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 18px;
+            font-weight: 900;
             cursor: pointer;
             transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
         }
         
         .modal-btn-primary {
             background: #667eea;
             color: white;
+            border: 4px solid #5568d3;
         }
         
         .modal-btn-primary:hover {
             background: #5568d3;
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
         }
         
         .modal-btn-secondary {
@@ -640,18 +669,27 @@
         
         <div class="main-content">
             <div class="header">
-                <h1>Peer to Peer Counselling Training</h1>
-                <p>Only Human Team</p>
-                <p class="team">Htut Ko Ko • Shuvum Shresta • Alston Anthony Alvares • Biki Nath Newa</p>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h1>Peer to Peer Counselling Training</h1>
+                        <p>Only Human Team</p>
+                        <p class="team">Htut Ko Ko • Shuvum Shresta • Alston Anthony Alvares • Biki Nath Newa</p>
+                    </div>
+                    <div id="roleBadge" style="display: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: bold; color: white; text-align: center;"></div>
+                </div>
             </div>
             
             <div class="controls">
                 <div style="display: flex; align-items: center; gap: 15px; flex: 1;">
                     <div class="control-group">
-                        <label>Empathy:</label>
+                        <label id="empathyLabel">Empathy:</label>
                         <select id="empathyModel" onchange="updateSettings()">
+                            <!-- Options will be dynamically updated based on mode -->
                             <option value="cognitive">Cognitive</option>
                             <option value="emotional">Emotional</option>
+                            <option value="supportive">Supportive</option>
+                            <option value="analytical">Analytical</option>
+                            <option value="compassionate">Compassionate</option>
                         </select>
                     </div>
                     
@@ -660,7 +698,11 @@
                         <select id="tone" onchange="updateSettings()">
                             <option value="formal">Formal</option>
                             <option value="casual">Casual</option>
-                            <option value="questionnaire">Questionnaire</option>
+                            <option value="supportive">Supportive</option>
+                            <option value="therapeutic">Therapeutic</option>
+                            <option value="motivational">Motivational</option>
+                            <option value="gentle">Gentle</option>
+                            <option value="direct">Direct</option>
                         </select>
                     </div>
                     
@@ -695,7 +737,44 @@
                 <button class="export-btn" onclick="exportSession()">Export Report</button>
                 <button class="export-btn" onclick="exportSessionCSV()">Export CSV</button>
                 <button class="export-btn" onclick="exportAllSessionsCSV()">Export All Data</button>
+                <button class="export-btn" id="assistantBtn" onclick="toggleAssistant()" style="background: #2196F3; display: none;">🤖 AI Assistant</button>
                 <button class="export-btn" onclick="logout()">Logout</button>
+            </div>
+            
+            <!-- Patient Info Form (shown at start in patient mode) -->
+            <div id="patientInfoForm" style="display: none; background: #fff3cd; padding: 15px; margin: 15px; border: 2px solid #ffc107; border-radius: 5px;">
+                <h3 style="margin-bottom: 10px; color: #856404;">Patient Information</h3>
+                <div style="display: flex; gap: 10px; align-items: flex-end;">
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Your Name:</label>
+                        <input type="text" id="patientName" placeholder="Enter your name" style="width: 100%; padding: 8px; border: 1px solid #666; border-radius: 3px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Your Personality:</label>
+                        <input type="text" id="patientPersonality" placeholder="e.g., anxious, calm, analytical" style="width: 100%; padding: 8px; border: 1px solid #666; border-radius: 3px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">Your Gender:</label>
+                        <select id="patientGender" style="width: 100%; padding: 8px; border: 1px solid #666; border-radius: 3px;">
+                            <option value="neutral">Prefer not to say</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="non-binary">Non-binary</option>
+                        </select>
+                    </div>
+                    <button onclick="savePatientInfo()" style="padding: 8px 20px; background: #28a745; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Save Info</button>
+                </div>
+            </div>
+            
+            <!-- AI Assistant Panel -->
+            <div id="assistantPanel" style="display: none; background: #e3f2fd; padding: 15px; margin: 15px; border: 2px solid #2196F3; border-radius: 5px;">
+                <h3 style="margin-bottom: 10px; color: #0d47a1;">🤖 AI Assistant for Psychiatrist</h3>
+                <p style="font-size: 12px; margin-bottom: 10px; color: #555;">Ask for help on how to respond to the patient. Examples: "Patient is getting angry", "How to handle trauma discussion?"</p>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="assistantQuery" placeholder="Ask for assistance..." style="flex: 1; padding: 8px; border: 1px solid #666; border-radius: 3px;">
+                    <button onclick="getAssistance()" style="padding: 8px 20px; background: #2196F3; color: white; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Get Suggestion</button>
+                </div>
+                <div id="assistantResponse" style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px; min-height: 50px; display: none;"></div>
             </div>
             
             <div class="chat-box" id="chatBox">
@@ -708,6 +787,31 @@
             <div class="input-area">
                 <input type="text" id="userInput" placeholder="Type your message..." autocomplete="off" disabled>
                 <button id="sendBtn" disabled>Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Selection Modal -->
+    <div id="roleSelectionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👥 Choose Your Role</h2>
+                <p>Select how you want to use this session</p>
+            </div>
+            <div style="padding: 20px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <button onclick="selectRole('patient')" style="padding: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🧑‍⚕️</div>
+                        <div style="font-size: 18px; margin-bottom: 10px;">I AM A PATIENT</div>
+                        <div style="font-size: 12px; opacity: 0.9; font-weight: normal;">Seek counseling support<br/>AI acts as Psychiatrist</div>
+                    </button>
+                    
+                    <button onclick="selectRole('counselor')" style="padding: 30px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">👨‍💼</div>
+                        <div style="font-size: 18px; margin-bottom: 10px;">I AM A COUNSELOR</div>
+                        <div style="font-size: 12px; opacity: 0.9; font-weight: normal;">Practice counseling skills<br/>AI acts as Client with issues</div>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -944,14 +1048,34 @@
             });
         }
 
+        let selectedRole = null;
+        let currentSessionRole = 'patient';  // Track current session role
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleSelectionModal').style.display = 'none';
+            
+            // Continue with session creation
+            continueSessionCreation();
+        }
+
         async function createSession() {
             const name = prompt('Session name:', `Session ${Date.now()}`);
             if (!name) return;
             
+            window.pendingSessionName = name;
+            
+            // Show role selection modal
+            document.getElementById('roleSelectionModal').style.display = 'block';
+        }
+
+        async function continueSessionCreation() {
+            const name = window.pendingSessionName;
+            
             const response = await fetch('/session/create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name })
+                body: JSON.stringify({ name, role: selectedRole })
             });
             
             const data = await response.json();
@@ -1043,6 +1167,19 @@
             const data = await response.json();
             
             currentSessionStatus = data.session.status;
+            currentSessionRole = data.session.role || 'patient';  // Store session role
+            
+            // Update role badge
+            const roleBadge = document.getElementById('roleBadge');
+            if (currentSessionRole === 'counselor') {
+                roleBadge.textContent = '👨‍💼 COUNSELOR TRAINING MODE';
+                roleBadge.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                roleBadge.style.display = 'block';
+            } else {
+                roleBadge.textContent = '🧑‍⚕️ PATIENT MODE';
+                roleBadge.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                roleBadge.style.display = 'block';
+            }
             
             // Check if needs pre-survey
             if (data.session.status === 'pre_survey') {
@@ -1069,6 +1206,36 @@
             const isActive = data.session.status === 'active';
             document.getElementById('userInput').disabled = !isActive;
             document.getElementById('sendBtn').disabled = !isActive;
+            
+            // Update placeholder based on role
+            const placeholder = currentSessionRole === 'counselor' 
+                ? 'Respond with empathy and guidance...'
+                : 'Share your thoughts and feelings...';
+            document.getElementById('userInput').placeholder = placeholder;
+            
+            // Update empathy options based on role
+            updateEmpathyOptions(currentSessionRole);
+            document.getElementById('empathyModel').value = data.session.settings.empathy;
+            
+            // Show/hide patient info form and assistant button
+            const patientInfoForm = document.getElementById('patientInfoForm');
+            const assistantBtn = document.getElementById('assistantBtn');
+            const assistantPanel = document.getElementById('assistantPanel');
+            
+            if (currentSessionRole === 'patient' && isActive) {
+                // Show patient info form if not filled
+                if (!data.session.patient_info || !data.session.patient_info.name) {
+                    patientInfoForm.style.display = 'block';
+                } else {
+                    patientInfoForm.style.display = 'none';
+                }
+                // Show assistant button for patient mode
+                assistantBtn.style.display = 'inline-block';
+            } else {
+                patientInfoForm.style.display = 'none';
+                assistantBtn.style.display = 'none';
+                assistantPanel.style.display = 'none';
+            }
             
             // Load messages
             const chatBox = document.getElementById('chatBox');
@@ -1133,6 +1300,23 @@
             const wrapper = document.createElement('div');
             wrapper.className = 'message-wrapper';
             
+            // Add label based on role
+            const label = document.createElement('div');
+            label.style.fontSize = '11px';
+            label.style.fontWeight = '600';
+            label.style.marginBottom = '5px';
+            label.style.color = '#666';
+            
+            if (currentSessionRole === 'counselor') {
+                // Counselor mode: User is counselor, AI is client
+                label.textContent = isUser ? 'You (Counselor):' : 'Client:';
+            } else {
+                // Patient mode: User is patient, AI is psychiatrist
+                label.textContent = isUser ? 'You (Patient):' : 'Psychiatrist:';
+            }
+            
+            wrapper.appendChild(label);
+            
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
             
@@ -1174,7 +1358,34 @@
                 body: JSON.stringify({ rating })
             });
             
-            loadSession(currentSessionId);
+            // Update stars locally without reloading session (prevents timer reset)
+            const allRatingBars = document.querySelectorAll('.rating-bar');
+            
+            // Find the rating bar for this message (messageId is the index in the messages array)
+            // Since messages alternate user/assistant, we need to find the correct rating bar
+            let ratingBarIndex = 0;
+            const messages = document.querySelectorAll('.message-wrapper');
+            
+            for (let i = 0; i < messages.length; i++) {
+                const hasRatingBar = messages[i].querySelector('.rating-bar');
+                if (hasRatingBar) {
+                    if (ratingBarIndex === Math.floor(messageId / 2)) {
+                        // Found the correct rating bar
+                        const starsInBar = hasRatingBar.querySelectorAll('.star');
+                        starsInBar.forEach((star, index) => {
+                            if (index < rating) {
+                                star.classList.add('filled');
+                            } else {
+                                star.classList.remove('filled');
+                            }
+                        });
+                        break;
+                    }
+                    ratingBarIndex++;
+                }
+            }
+            
+            // DO NOT CALL loadSession() - this prevents timer reset!
         }
 
         async function sendMessage() {
@@ -1215,6 +1426,121 @@
                 document.getElementById('typing').style.display = 'none';
                 sendBtn.disabled = false;
                 input.focus();
+            }
+        }
+
+        async function savePatientInfo() {
+            const name = document.getElementById('patientName').value.trim();
+            const personality = document.getElementById('patientPersonality').value.trim();
+            const gender = document.getElementById('patientGender').value;
+            
+            if (!name || !personality) {
+                alert('Please fill in your name and personality');
+                return;
+            }
+            
+            try {
+                // Save patient info
+                const response = await fetch(`/session/${currentSessionId}/patient-info`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, personality, gender })
+                });
+                
+                if (response.ok) {
+                    document.getElementById('patientInfoForm').style.display = 'none';
+                    
+                    // Trigger AI greeting with patient info
+                    document.getElementById('typing').style.display = 'block';
+                    
+                    // Send initial greeting request
+                    const greetingMsg = `Hello, my name is ${name}. I would describe myself as ${personality}.`;
+                    
+                    const chatResponse = await fetch(`/chat/${currentSessionId}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: greetingMsg })
+                    });
+                    
+                    const chatData = await chatResponse.json();
+                    
+                    if (chatData.response) {
+                        // Add user message (but don't display it since it's automatic)
+                        // Add AI greeting response
+                        addMessageToUI(chatData.response, false, chatData.message_id);
+                    }
+                    
+                    document.getElementById('typing').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error saving patient info:', error);
+                document.getElementById('typing').style.display = 'none';
+            }
+        }
+
+        function toggleAssistant() {
+            const panel = document.getElementById('assistantPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function getAssistance() {
+            const query = document.getElementById('assistantQuery').value.trim();
+            const responseDiv = document.getElementById('assistantResponse');
+            
+            if (!query) {
+                alert('Please enter a question');
+                return;
+            }
+            
+            responseDiv.style.display = 'block';
+            responseDiv.innerHTML = '<em>Getting assistance...</em>';
+            
+            try {
+                const response = await fetch(`/assistant/${currentSessionId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                
+                const data = await response.json();
+                
+                if (data.suggestion) {
+                    responseDiv.innerHTML = `<strong>💡 Suggestion:</strong><br>${data.suggestion.replace(/\n/g, '<br>')}`;
+                } else {
+                    responseDiv.innerHTML = '<em>No suggestion available</em>';
+                }
+            } catch (error) {
+                responseDiv.innerHTML = '<em style="color: red;">Error getting assistance</em>';
+                console.error('Error:', error);
+            }
+        }
+
+        function updateEmpathyOptions(role) {
+            const empathySelect = document.getElementById('empathyModel');
+            const empathyLabel = document.getElementById('empathyLabel');
+            
+            empathySelect.innerHTML = '';
+            
+            if (role === 'patient') {
+                // Patient mode: Psychiatrist personalities
+                empathyLabel.textContent = 'Psychiatrist Style:';
+                empathySelect.innerHTML = `
+                    <option value="cognitive">Cognitive (Analytical)</option>
+                    <option value="emotional">Emotional (Warm)</option>
+                    <option value="supportive">Supportive (Encouraging)</option>
+                    <option value="analytical">Analytical (Structured)</option>
+                    <option value="compassionate">Compassionate (Healing)</option>
+                `;
+            } else {
+                // Counselor mode: Client personalities
+                empathyLabel.textContent = 'Client Personality:';
+                empathySelect.innerHTML = `
+                    <option value="anxious">Anxious Client</option>
+                    <option value="depressed">Depressed Client</option>
+                    <option value="angry">Angry Client</option>
+                    <option value="traumatized">Traumatized Client</option>
+                    <option value="stressed">Stressed Client</option>
+                `;
             }
         }
 

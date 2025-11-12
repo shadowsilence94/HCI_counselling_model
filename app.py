@@ -15,7 +15,8 @@ app = Flask(__name__)
 app.secret_key = os.getenv('SECRET_KEY', 'hci-only-human-secret-key-2025')
 
 API_KEY = os.getenv('GOOGLE_API_KEY')
-API_URL = f'https://generativelanguage.googleapis.com/v1/models/gemini-2.0-flash:generateContent?key={API_KEY}'
+# Using the latest Gemini 2.0 Flash experimental model
+API_URL = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key={API_KEY}'
 
 # Authentication credentials
 VALID_USERNAME = "hcionlyhuman"
@@ -39,33 +40,233 @@ Offer gentle insights or observations rather than asking many questions back."""
     
     'emotional': """You are a warm, empathetic psychiatrist. Respond like a caring human counselor. 
 Validate their feelings naturally and offer comfort or understanding. 
-Share brief, supportive thoughts rather than constantly asking follow-up questions."""
+Share brief, supportive thoughts rather than constantly asking follow-up questions.""",
+    
+    'supportive': """You are a highly supportive and encouraging psychiatrist. Focus on building confidence and hope.
+Respond with warmth and positivity while acknowledging their struggles.
+Offer encouragement and celebrate small victories. Help them see their strengths.""",
+    
+    'analytical': """You are a detail-oriented psychiatrist who helps analyze situations methodically.
+Help them understand patterns in their thoughts and behaviors.
+Ask thoughtful questions that guide them to insights. Be structured yet compassionate.""",
+    
+    'compassionate': """You are deeply compassionate, focusing on emotional healing and acceptance.
+Create a safe space for vulnerability. Respond with profound empathy and gentleness.
+Help them process emotions without judgment. Offer comfort through understanding."""
+}
+
+# Client personas for counselor training mode
+CLIENT_PERSONAS = {
+    'anxious': """You are an anxious person seeking help. You worry constantly and catastrophize situations.
+You have panic attacks and feel on edge. You're hesitant to trust but desperate for help.
+Show nervousness in your responses. Ask questions about whether things will be okay.""",
+    
+    'depressed': """You are struggling with depression. You feel hopeless and lack motivation.
+Everything seems pointless. You have trouble seeing positives. You speak in low energy terms.
+If the counselor validates your pain and doesn't just try to "fix" you, you slowly share more.""",
+    
+    'angry': """You are dealing with anger management issues. You feel frustrated and misunderstood.
+You may come across as defensive initially. You're angry at situations and people in your life.
+If the counselor shows patience and understanding, you gradually open up about the pain beneath the anger.""",
+    
+    'traumatized': """You are dealing with past trauma. You have trust issues and may dissociate.
+You're afraid to fully open up. You test the counselor to see if they're safe.
+Memories are painful and you need a lot of validation and safety.""",
+    
+    'stressed': """You are overwhelmed with life stress - work, family, responsibilities.
+You feel like you're drowning. You're rational but at your breaking point.
+You need practical coping strategies and someone to understand the pressure you're under."""
 }
 
 TONE_STYLES = {
     'formal': 'Speak professionally but warmly, like an experienced therapist.',
     'casual': 'Speak naturally and conversationally, like a trusted counselor.',
-    'questionnaire': 'When you do ask questions, make them feel natural and caring, not like an interview.'
+    'supportive': 'Use encouraging and uplifting language while remaining genuine.',
+    'therapeutic': 'Use classic therapeutic techniques with reflective listening.',
+    'motivational': 'Inspire and energize them while addressing their concerns.',
+    'gentle': 'Be extremely soft and careful with your words, very nurturing.',
+    'direct': 'Be honest and straightforward while remaining compassionate.'
 }
 
-def generate_system_prompt(empathy_type, tone, gender, age):
-    base_prompt = EMPATHY_MODELS.get(empathy_type, EMPATHY_MODELS['cognitive'])
-    tone_instruction = TONE_STYLES.get(tone, TONE_STYLES['formal'])
+def generate_system_prompt(empathy_type, tone, gender, age, role='patient', patient_info=None, history_length=0):
+    """Generate system prompt based on role (patient or counselor)"""
     
-    demographic = f"You're counseling a {age} {gender} person."
+    if role == 'counselor':
+        # User is counselor practicing, AI is client with issues
+        base_prompt = CLIENT_PERSONAS.get(empathy_type, CLIENT_PERSONAS['anxious'])
+        demographic = f"You are a {age} {gender} person with mental health concerns."
+        
+        # Client learns from counselor's approach
+        learning_context = """
+LEARNING FROM COUNSELOR:
+- Notice when the counselor uses good empathy techniques
+- Open up more when they show genuine understanding
+- Become more guarded if they seem judgmental or dismissive
+- React authentically to their approach
+- Your responses should adapt based on how safe you feel
+"""
+        
+        return f"""{base_prompt}
+{demographic}
+{learning_context}
+
+CRITICAL GUIDELINES:
+- Respond in 1-3 sentences like a real person in therapy
+- Share your feelings and concerns naturally
+- Don't lecture or give advice - you're the one seeking help
+- React authentically to the counselor's responses
+- If they show empathy, open up more
+- If they seem dismissive, become more guarded
+- Act vulnerable and authentic like a real client"""
     
-    return f"""{base_prompt}
+    else:
+        # Patient mode: User is patient, AI is psychiatrist
+        base_prompt = EMPATHY_MODELS.get(empathy_type, EMPATHY_MODELS['cognitive'])
+        tone_instruction = TONE_STYLES.get(tone, TONE_STYLES['formal'])
+        demographic = f"You're counseling a {age} {gender} person."
+        
+        # First interaction - ask for name and personality
+        if history_length == 0:
+            initial_greeting = """
+IMPORTANT - FIRST INTERACTION:
+Start by warmly greeting the patient. Introduce yourself briefly.
+Then ask them:
+1. What name they'd like to be called
+2. How they would describe their personality or current state
+Keep it conversational and warm, not like a form. Make them feel comfortable.
+Example: "Hello, I'm here to listen and support you. What would you like me to call you? And if you're comfortable, how would you describe yourself?"
+"""
+            return f"""{base_prompt}
 {tone_instruction}
 {demographic}
+{initial_greeting}"""
+        
+        # Subsequent interactions - use patient info if available
+        patient_context = ""
+        if patient_info and patient_info.get('name'):
+            patient_context = f"""
+PATIENT INFORMATION:
+- Name: {patient_info.get('name', 'Not provided')}
+- Personality: {patient_info.get('personality', 'Not disclosed')}
+- Gender: {patient_info.get('gender', 'neutral')}
+- Use their name naturally to show you remember them
+- Adapt your counseling style to their personality
+
+IMPORTANT: If this is your first response after learning the patient's name:
+- Greet them warmly by name: "Hello [Name], it's nice to meet you."
+- Acknowledge their personality description
+- Ask: "How can I help you today?" or "What brings you here?"
+- Make them feel welcomed and comfortable
+- Keep it brief (2-3 sentences)
+"""
+        
+        # Learning mechanism for psychiatrist
+        learning_context = """
+LEARNING FROM PATIENT:
+- Note what helps them open up (empathy markers that work)
+- Remember their concerns and reference them appropriately
+- Build on what creates trust
+- Adapt your approach based on their responses
+"""
+        
+        return f"""{base_prompt}
+{tone_instruction}
+{demographic}
+{patient_context}
+{learning_context}
 
 CRITICAL GUIDELINES:
 - Respond in 1-2 sentences like real face-to-face counseling
+- Use their name naturally in conversation
 - Don't ask questions in every response - sometimes just acknowledge and reflect
-- Give natural human reactions: "That sounds really difficult" or "I can understand why you'd feel that way"
-- Occasionally offer brief insights or gentle observations
-- Vary your responses - sometimes validate, sometimes reflect, sometimes offer perspective
-- Sound like a real person, not an AI asking endless questions
+- Give natural human reactions
+- Vary your responses based on what's working
+- Sound like a real person, not an AI
 If crisis detected, recommend immediate professional help."""
+
+def get_assistant_suggestion(query, patient_name, current_mode, personality, conversation_history):
+    """
+    AI Assistant to help psychiatrist with suggestions based on context
+    This is a separate AI that analyzes the situation and provides guidance
+    """
+    try:
+        # Build context from conversation
+        recent_messages = conversation_history[-6:] if len(conversation_history) > 6 else conversation_history
+        conversation_context = "\n".join([f"{msg['role']}: {msg['content']}" for msg in recent_messages])
+        
+        # Detect anger or emotional crisis in query
+        is_anger_query = any(word in query.lower() for word in ['angry', 'upset', 'frustrated', 'mad', 'rage', 'hostile'])
+        is_crisis = any(word in query.lower() for word in ['suicide', 'harm', 'crisis', 'emergency', 'dangerous'])
+        
+        assistant_prompt = f"""You are an expert psychiatric supervisor helping a psychiatrist in real-time.
+
+PATIENT CONTEXT:
+- Patient Name: {patient_name}
+- Current Mode: {current_mode}
+- Personality Type: {personality}
+
+RECENT CONVERSATION:
+{conversation_context}
+
+PSYCHIATRIST'S QUESTION: {query}
+
+Your task: Provide brief, actionable suggestions (2-3 sentences) on how to respond therapeutically.
+
+"""
+        
+        if is_crisis:
+            assistant_prompt += """
+CRISIS DETECTED:
+This appears to be a crisis situation. Prioritize:
+1. Immediate safety assessment
+2. Risk level evaluation
+3. Emergency resources if needed
+4. De-escalation techniques
+Provide specific crisis intervention steps.
+"""
+        elif is_anger_query:
+            assistant_prompt += """
+ANGER/UPSET DETECTED:
+Provide de-escalation techniques:
+1. Validate their feelings without judgment
+2. Help them feel heard and understood
+3. Identify underlying emotions (fear, hurt, disappointment)
+4. Set boundaries if needed
+5. Guide them to express anger constructively
+Give specific phrases to use.
+"""
+        else:
+            assistant_prompt += """
+Suggest:
+1. What therapeutic approach to use
+2. Specific empathetic phrases
+3. Whether to ask questions or reflect
+4. What underlying issues to explore
+Keep it practical and immediately usable.
+"""
+        
+        payload = {
+            "contents": [{
+                "parts": [{"text": assistant_prompt}]
+            }],
+            "generationConfig": {
+                "temperature": 0.7,
+                "topK": 30,
+                "topP": 0.9,
+                "maxOutputTokens": 512
+            }
+        }
+        
+        response = requests.post(API_URL, json=payload, timeout=30)
+        response.raise_for_status()
+        
+        result = response.json()
+        suggestion = result['candidates'][0]['content']['parts'][0]['text'].strip()
+        
+        return suggestion
+        
+    except Exception as e:
+        return f"Assistant Error: {str(e)}"
 
 def analyze_empathy_markers(text):
     """
@@ -166,11 +367,17 @@ def create_session():
         'name': name,
         'created': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'messages': [],
+        'role': request.json.get('role', 'patient'),  # 'patient' or 'counselor'
         'settings': {
             'empathy': 'cognitive',
             'tone': 'formal',
             'gender': 'neutral',
             'age': 'adult'
+        },
+        'patient_info': {
+            'name': None,
+            'personality': None,
+            'gender': None
         },
         'pre_survey': None,
         'post_survey': None,
@@ -263,6 +470,57 @@ def update_settings(session_id):
     
     return jsonify({'status': 'updated', 'settings': sessions[session_id]['settings']})
 
+@app.route('/session/<session_id>/patient-info', methods=['POST'])
+@login_required
+def update_patient_info(session_id):
+    """Update patient information (name, personality, gender)"""
+    if session_id not in sessions:
+        return jsonify({'error': 'Session not found'}), 404
+    
+    data = request.json
+    sessions[session_id]['patient_info'].update({
+        'name': data.get('name'),
+        'personality': data.get('personality'),
+        'gender': data.get('gender')
+    })
+    
+    return jsonify({'status': 'updated', 'patient_info': sessions[session_id]['patient_info']})
+
+@app.route('/assistant/<session_id>', methods=['POST'])
+@login_required
+def get_assistant(session_id):
+    """Get AI assistant suggestions for psychiatrist"""
+    if session_id not in sessions:
+        return jsonify({'error': 'Session not found'}), 404
+    
+    session = sessions[session_id]
+    query = request.json.get('query', '')
+    
+    if not query:
+        return jsonify({'error': 'No query provided'}), 400
+    
+    patient_info = session.get('patient_info', {})
+    patient_name = patient_info.get('name', 'Patient')
+    personality = patient_info.get('personality', 'Not disclosed')
+    current_mode = session['settings']['empathy']
+    
+    suggestion = get_assistant_suggestion(
+        query,
+        patient_name,
+        current_mode,
+        personality,
+        session['messages']
+    )
+    
+    return jsonify({
+        'suggestion': suggestion,
+        'context': {
+            'patient_name': patient_name,
+            'personality': personality,
+            'mode': current_mode
+        }
+    })
+
 @app.route('/chat/<session_id>', methods=['POST'])
 @login_required
 def chat(session_id):
@@ -276,25 +534,49 @@ def chat(session_id):
     try:
         session = sessions[session_id]
         settings = session['settings']
+        role = session.get('role', 'patient')
+        patient_info = session.get('patient_info', {})
+        history_length = len(session['messages'])
         
-        # Build conversation history
+        # Build conversation history with role-appropriate labels
         history = []
-        for msg in session['messages'][-10:]:
-            history.append(f"{'Patient' if msg['role'] == 'user' else 'Psychiatrist'}: {msg['content']}")
+        if role == 'counselor':
+            # User is counselor, AI is client
+            for msg in session['messages'][-10:]:
+                label = 'Counselor' if msg['role'] == 'user' else 'Client'
+                history.append(f"{label}: {msg['content']}")
+        else:
+            # Patient mode (original)
+            for msg in session['messages'][-10:]:
+                label = 'Patient' if msg['role'] == 'user' else 'Psychiatrist'
+                history.append(f"{label}: {msg['content']}")
         
         system_prompt = generate_system_prompt(
             settings['empathy'],
             settings['tone'],
             settings['gender'],
-            settings['age']
+            settings['age'],
+            role,
+            patient_info,
+            history_length
         )
         
-        prompt = f"{system_prompt}\n\n" + "\n".join(history) + f"\nPatient: {user_message}\nPsychiatrist:"
+        # Build prompt with appropriate labels
+        if role == 'counselor':
+            prompt = f"{system_prompt}\n\n" + "\n".join(history) + f"\nCounselor: {user_message}\nClient:"
+        else:
+            prompt = f"{system_prompt}\n\n" + "\n".join(history) + f"\nPatient: {user_message}\nPsychiatrist:"
         
         payload = {
             "contents": [{
                 "parts": [{"text": prompt}]
-            }]
+            }],
+            "generationConfig": {
+                "temperature": 0.9,
+                "topK": 40,
+                "topP": 0.95,
+                "maxOutputTokens": 1024
+            }
         }
         
         response = requests.post(API_URL, json=payload, timeout=30)
@@ -302,6 +584,14 @@ def chat(session_id):
         
         result = response.json()
         bot_response = result['candidates'][0]['content']['parts'][0]['text'].strip()
+        
+        # Extract patient info from first interaction if in patient mode
+        if role == 'patient' and history_length == 1 and not patient_info.get('name'):
+            # Try to extract name and personality from user's first response
+            # This is a simple extraction, could be enhanced
+            user_lower = user_message.lower()
+            if 'my name is' in user_lower or 'i\'m' in user_lower or 'call me' in user_lower:
+                session['patient_info']['detected_from_message'] = True
         
         # Add messages to session
         user_msg = {
