@@ -18,79 +18,484 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for classic design
+# Custom CSS for improved visibility and readability
 st.markdown("""
 <style>
-    /* Classic styling */
+    /* Main app styling */
     .stApp {
-        background-color: #f4f4f4;
+        background-color: #ffffff;
+        font-family: 'Arial', 'Helvetica', sans-serif;
     }
     
     .main .block-container {
         padding-top: 2rem;
         max-width: 1200px;
+        background-color: #ffffff;
     }
     
-    h1, h2, h3 {
-        font-family: Georgia, serif;
-        color: #333;
-        font-weight: normal;
+    /* Typography - Better readability */
+    h1 {
+        font-family: 'Arial', 'Helvetica', sans-serif;
+        color: #1a1a1a;
+        font-weight: 700;
+        font-size: 2.5rem !important;
+        margin-bottom: 1rem;
+        line-height: 1.2;
     }
     
+    h2 {
+        font-family: 'Arial', 'Helvetica', sans-serif;
+        color: #2c2c2c;
+        font-weight: 600;
+        font-size: 2rem !important;
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    h3 {
+        font-family: 'Arial', 'Helvetica', sans-serif;
+        color: #333333;
+        font-weight: 600;
+        font-size: 1.5rem !important;
+        margin-top: 1rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    p, div, span, label {
+        font-family: 'Arial', 'Helvetica', sans-serif;
+        color: #000000;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        font-weight: 500;
+    }
+    
+    /* Buttons - High contrast and very visible */
     .stButton button {
-        background-color: #555;
-        color: white;
-        border: 1px solid #333;
-        border-radius: 0;
-        font-family: Georgia, serif;
-        font-weight: normal;
+        background-color: #0066cc !important;
+        color: #ffffff !important;
+        border: 4px solid #0052a3 !important;
+        border-radius: 8px !important;
+        font-family: 'Arial', 'Helvetica', sans-serif !important;
+        font-weight: 900 !important;
+        font-size: 1.4rem !important;
+        padding: 1.2rem 2.5rem !important;
+        transition: all 0.3s ease !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.3) !important;
     }
     
     .stButton button:hover {
-        background-color: #666;
-        border-color: #444;
+        background-color: #0052a3 !important;
+        border-color: #003d7a !important;
+        transform: translateY(-3px) scale(1.05) !important;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.4) !important;
     }
     
+    .stButton button:active {
+        background-color: #003d7a !important;
+        transform: translateY(0) !important;
+    }
+    
+    /* Primary button type - even more prominent */
+    .stButton button[kind="primary"],
+    button[kind="primary"] {
+        background-color: #007bff !important;
+        border-color: #0056b3 !important;
+        font-size: 1.6rem !important;
+        font-weight: 900 !important;
+        padding: 1.4rem 3rem !important;
+        border: 4px solid #0056b3 !important;
+    }
+    
+    /* Input fields - Better visibility */
     .stTextInput input, .stTextArea textarea {
-        border: 1px solid #999;
-        border-radius: 0;
-        font-family: Georgia, serif;
+        border: 4px solid #333333 !important;
+        border-radius: 6px !important;
+        font-family: 'Arial', 'Helvetica', sans-serif !important;
+        font-size: 1.4rem !important;
+        padding: 1.2rem !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-weight: 700 !important;
     }
     
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: #0066cc !important;
+        box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.4) !important;
+    }
+    
+    /* Text input labels */
+    .stTextInput label, .stTextArea label {
+        font-weight: 800 !important;
+        font-size: 1.4rem !important;
+        color: #000000 !important;
+        margin-bottom: 1rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+    
+    /* Select boxes - Much more visible */
     .stSelectbox select {
-        border: 1px solid #999;
-        border-radius: 0;
-        font-family: Georgia, serif;
+        border: 3px solid #333333 !important;
+        border-radius: 6px !important;
+        font-family: 'Arial', 'Helvetica', sans-serif !important;
+        font-size: 1.5rem !important;
+        padding: 1.2rem !important;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-weight: 800 !important;
+        line-height: 1.8 !important;
     }
     
-    /* Header */
+    /* Streamlit specific select styling */
+    [data-baseweb="select"] {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+    }
+    
+    [data-baseweb="select"] > div {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+        border: 3px solid #333333 !important;
+        padding: 1rem !important;
+    }
+    
+    /* Select value (the currently selected text) */
+    [data-baseweb="select"] [role="button"] {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+    }
+    
+    /* Dropdown menu items */
+    [data-baseweb="select"] [role="option"] {
+        font-size: 1.5rem !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+        padding: 1rem 1.5rem !important;
+        background-color: #ffffff !important;
+    }
+    
+    [data-baseweb="select"] [role="option"]:hover {
+        background-color: #0066cc !important;
+        color: #ffffff !important;
+    }
+    
+    .stSelectbox select option {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        padding: 1rem !important;
+    }
+    
+    .stSelectbox select:focus {
+        border-color: #0066cc !important;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.3) !important;
+    }
+    
+    .stSelectbox label {
+        font-weight: 800 !important;
+        font-size: 1.4rem !important;
+        color: #000000 !important;
+        margin-bottom: 1rem !important;
+        display: block !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+    
+    /* Make select box text much larger and bolder */
+    .stSelectbox div[data-baseweb="select"] > div {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+    }
+    
+    /* Selected value text */
+    .stSelectbox div[data-baseweb="select"] span {
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+    }
+    
+    /* Sliders - Better visibility */
+    .stSlider label {
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        color: #000000 !important;
+        margin-bottom: 0.75rem !important;
+    }
+    
+    .stSlider div[data-baseweb="slider"] {
+        padding: 1rem 0 !important;
+    }
+    
+    /* Radio buttons - Better visibility */
+    .stRadio label {
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        color: #000000 !important;
+    }
+    
+    .stRadio div[role="radiogroup"] label {
+        font-size: 1.1rem !important;
+        font-weight: 600 !important;
+        color: #000000 !important;
+    }
+    
+    /* Header section */
     .header {
-        background-color: #2c2c2c;
-        color: white;
-        padding: 20px;
-        border-bottom: 3px solid #444;
-        margin-bottom: 20px;
+        background: linear-gradient(135deg, #0066cc 0%, #004c99 100%);
+        color: #ffffff;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
     
-    /* Message styling */
+    .header h1 {
+        color: #ffffff !important;
+        margin-bottom: 0.5rem;
+    }
+    
+    .header p {
+        color: #ffffff;
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+    
+    /* Message styling - Clear distinction */
     .user-message {
-        background-color: #e8e8e8;
-        padding: 15px;
-        margin: 10px 0;
-        border-left: 3px solid #555;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        padding: 1.5rem;
+        margin: 1rem 0;
+        border-left: 6px solid #0066cc;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .user-message b {
+        color: #0052a3;
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+    
+    .user-message span {
+        color: #000000 !important;
+        font-size: 1.2rem !important;
+        font-weight: 600 !important;
+        line-height: 1.8 !important;
     }
     
     .bot-message {
-        background-color: #fff;
-        padding: 15px;
-        margin: 10px 0;
-        border-left: 3px solid #999;
-        border: 1px solid #ddd;
+        background-color: #f5f5f5;
+        padding: 1.5rem;
+        margin: 1rem 0;
+        border-left: 6px solid #4caf50;
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     
-    .sidebar .block-container {
-        background-color: #333;
+    .bot-message b {
+        color: #2e7d32;
+        font-size: 1.3rem;
+        font-weight: 800;
     }
+    
+    .bot-message span {
+        color: #000000 !important;
+        font-size: 1.2rem !important;
+        font-weight: 600 !important;
+        line-height: 1.8 !important;
+    }
+    
+    /* Sidebar styling */
+    .css-1d391kg, [data-testid="stSidebar"] {
+        background-color: #f8f9fa;
+        border-right: 3px solid #dee2e6;
+    }
+    
+    .css-1d391kg h2, [data-testid="stSidebar"] h2 {
+        color: #000000 !important;
+        font-weight: 800 !important;
+        font-size: 1.6rem !important;
+    }
+    
+    [data-testid="stSidebar"] button {
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+    }
+    
+    /* Info/Success/Warning boxes */
+    .stAlert {
+        font-size: 1rem;
+        padding: 1rem;
+        border-radius: 4px;
+    }
+    
+    /* Forms - Better visibility */
+    .stForm {
+        background-color: #f8f9fa !important;
+        padding: 2rem !important;
+        border-radius: 8px !important;
+        border: 3px solid #dee2e6 !important;
+        margin: 1.5rem 0 !important;
+    }
+    
+    .stForm label {
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        color: #000000 !important;
+    }
+    
+    /* Radio buttons */
+    .stRadio label {
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        color: #000000 !important;
+    }
+    
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 0.5rem;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333333;
+        padding: 0.75rem 1.5rem;
+    }
+    
+    /* Markdown text - Better contrast */
+    .stMarkdown {
+        color: #000000 !important;
+        font-size: 1.1rem !important;
+        font-weight: 500 !important;
+    }
+    
+    .stMarkdown p {
+        color: #000000 !important;
+        font-size: 1.1rem !important;
+        line-height: 1.7 !important;
+    }
+    
+    .stMarkdown strong, .stMarkdown b {
+        font-weight: 800 !important;
+        color: #000000 !important;
+    }
+    
+    /* Info/Success/Warning boxes - Better visibility */
+    .stAlert {
+        font-size: 1.1rem !important;
+        padding: 1.25rem !important;
+        border-radius: 6px !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Text input labels */
+    .stTextInput label, .stTextArea label {
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+        color: #000000 !important;
+        margin-bottom: 0.75rem !important;
+    }
+    
+    /* Session status indicator */
+    .status-indicator {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin: 0.5rem 0;
+    }
+    
+    .status-active {
+        background-color: #4caf50;
+        color: white;
+    }
+    
+    .status-completed {
+        background-color: #2196F3;
+        color: white;
+    }
+    
+    /* Improve contrast for all text */
+    * {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* Streamlit specific overrides for better visibility */
+    [class*="stMarkdown"] p, [class*="stMarkdown"] div, [class*="stMarkdown"] span {
+        color: #000000 !important;
+        font-weight: 500 !important;
+    }
+    
+    /* Form submit buttons - make them stand out more */
+    .stForm button[type="submit"],
+    form button[type="submit"] {
+        background-color: #007bff !important;
+        color: #ffffff !important;
+        font-size: 1.6rem !important;
+        font-weight: 900 !important;
+        padding: 1.5rem 3rem !important;
+        border: 4px solid #0056b3 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 2px !important;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.4) !important;
+    }
+    
+    .stForm button[type="submit"]:hover,
+    form button[type="submit"]:hover {
+        background-color: #0056b3 !important;
+        box-shadow: 0 12px 24px rgba(0,0,0,0.5) !important;
+        transform: scale(1.08) !important;
+    }
+    
+    /* Dropdown menu items */
+    select option {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 1.2rem !important;
+        font-weight: 600 !important;
+        padding: 1rem !important;
+    }
+    
+    select option:hover, select option:checked {
+        background-color: #0066cc !important;
+        color: #ffffff !important;
+    }
+    
+    /* All labels more visible */
+    label {
+        color: #000000 !important;
+        font-weight: 700 !important;
+        font-size: 1.2rem !important;
+    }
+    
+    /* Sidebar text */
+    [data-testid="stSidebar"] * {
+        color: #000000 !important;
+    }
+    
+    [data-testid="stSidebar"] label {
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
+    }
+    
+    /* Make all interactive elements more visible */
+    button, input, select, textarea {
+        font-family: 'Arial', 'Helvetica', sans-serif !important;
+        font-weight: 600 !important;
+    }
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -210,40 +615,107 @@ def chat_with_ai(message, empathy_model, tone, gender, age, history):
 
 def login_page():
     """Display login page"""
-    st.markdown('<div class="header"><h1>Welcome</h1><p>Peer to Peer Counselling Training</p></div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div style='text-align: center; padding: 3rem 0;'>
+        <h1 style='color: #0066cc; font-size: 3rem; margin-bottom: 0.5rem;'>Welcome</h1>
+        <h2 style='color: #333; font-size: 1.8rem; font-weight: 400; margin-bottom: 2rem;'>Peer to Peer Counselling Training</h2>
+    </div>
+    """, unsafe_allow_html=True)
     
     col1, col2, col3 = st.columns([1, 2, 1])
     
     with col2:
-        st.markdown("### Only Human Team")
-        st.text("Htut Ko Ko • Shuvum Shresta")
-        st.text("Alston Anthony Alvares • Biki Nath Newa")
-        st.markdown("---")
+        st.markdown("""
+        <div style='background-color: #f8f9fa; padding: 2rem; border-radius: 8px; border: 2px solid #dee2e6; margin: 2rem 0;'>
+            <h3 style='text-align: center; color: #0066cc; margin-bottom: 1rem;'>Only Human Team</h3>
+            <p style='text-align: center; color: #333; font-size: 1.1rem; line-height: 1.8;'>
+                Htut Ko Ko • Shuvum Shresta<br>
+                Alston Anthony Alvares • Biki Nath Newa
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("<hr style='margin: 2rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
         
         with st.form("login_form"):
-            username = st.text_input("Username", key="username")
-            password = st.text_input("Password", type="password", key="password")
-            submit = st.form_submit_button("Login")
+            st.markdown("<h3 style='color: #333; margin-bottom: 1.5rem;'>Login</h3>", unsafe_allow_html=True)
+            username = st.text_input("Username", key="username", placeholder="Enter username")
+            password = st.text_input("Password", type="password", key="password", placeholder="Enter password")
+            
+            # Add extra CSS for login button
+            st.markdown("""
+            <style>
+            /* Login button - EXTREMELY visible */
+            form[data-testid="stForm"] button[kind="primary"] {
+                background-color: #007bff !important;
+                color: #ffffff !important;
+                font-size: 1.6rem !important;
+                font-weight: 900 !important;
+                padding: 1.5rem 3rem !important;
+                border: 4px solid #0056b3 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 2px !important;
+                width: 100% !important;
+                margin-top: 1.5rem !important;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.3) !important;
+            }
+            
+            form[data-testid="stForm"] button[kind="primary"]:hover {
+                background-color: #0056b3 !important;
+                transform: scale(1.08) !important;
+                box-shadow: 0 12px 24px rgba(0,0,0,0.4) !important;
+            }
+            
+            /* All form buttons in login */
+            .stForm button {
+                background-color: #007bff !important;
+                color: #ffffff !important;
+                font-size: 1.6rem !important;
+                font-weight: 900 !important;
+                padding: 1.5rem 3rem !important;
+                border: 4px solid #0056b3 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 2px !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
+            
+            submit = st.form_submit_button("🔐 LOGIN", use_container_width=True, type="primary")
             
             if submit:
                 if username == "hcionlyhuman" and password == "hsab2025":
                     st.session_state.authenticated = True
                     st.rerun()
                 else:
-                    st.error("Invalid credentials")
+                    st.error("❌ Invalid credentials. Please try again.")
 
 def pre_survey_form():
     """Display pre-survey form"""
-    st.subheader("Pre-Session Survey")
+    st.markdown("<h2 style='color: #0066cc; font-size: 2rem; margin-bottom: 1rem;'>📋 Pre-Session Survey</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #666; font-size: 1.1rem; margin-bottom: 2rem;'>Please answer these questions about your current state before we begin the counseling session.</p>", unsafe_allow_html=True)
     
     with st.form("pre_survey"):
-        mood = st.slider("Current Mood (1=Very Sad, 5=Very Happy)", 1, 5, 3)
-        anxiety = st.slider("Anxiety Level (1=None, 10=Extreme)", 1, 10, 5)
-        stress = st.slider("Stress Level (1=None, 10=Extreme)", 1, 10, 5)
-        motivation = st.slider("Motivation Level (1=None, 10=Very High)", 1, 10, 5)
-        concerns = st.text_area("Main Concerns")
+        st.markdown("### 😊 Emotional State")
+        mood = st.slider("Current Mood", 1, 5, 3, 
+                        help="1 = Very Sad, 5 = Very Happy")
         
-        submitted = st.form_submit_button("Start Session")
+        st.markdown("### 😰 Anxiety & Stress")
+        anxiety = st.slider("Anxiety Level", 1, 10, 5,
+                           help="1 = No anxiety, 10 = Extreme anxiety")
+        stress = st.slider("Stress Level", 1, 10, 5,
+                          help="1 = No stress, 10 = Extreme stress")
+        
+        st.markdown("### 💪 Motivation")
+        motivation = st.slider("Motivation Level", 1, 10, 5,
+                              help="1 = No motivation, 10 = Very high motivation")
+        
+        st.markdown("### 💭 Your Concerns")
+        concerns = st.text_area("What are your main concerns today?", 
+                               height=120,
+                               placeholder="Share what's on your mind...")
+        
+        st.markdown("<br>", unsafe_allow_html=True)
+        submitted = st.form_submit_button("▶️ Start Session", use_container_width=True, type="primary")
         
         if submitted:
             session = st.session_state.sessions[st.session_state.current_session_id]
@@ -258,22 +730,43 @@ def pre_survey_form():
             session['session_start_time'] = datetime.now().isoformat()
             session['status'] = 'active'
             st.session_state.session_status = 'active'
+            st.success("✅ Survey submitted! Starting your counseling session...")
             st.rerun()
 
 def post_survey_form():
     """Display post-survey form"""
-    st.subheader("Post-Session Survey")
+    st.markdown("<h2 style='color: #0066cc; font-size: 2rem; margin-bottom: 1rem;'>📝 Post-Session Survey</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #666; font-size: 1.1rem; margin-bottom: 2rem;'>Thank you for completing the session. Please share your feedback below.</p>", unsafe_allow_html=True)
     
     with st.form("post_survey"):
-        mood_after = st.slider("Mood After Session (1=Very Sad, 5=Very Happy)", 1, 5, 3)
-        anxiety_after = st.slider("Anxiety Level After (1=None, 10=Extreme)", 1, 10, 5)
-        stress_after = st.slider("Stress Level After (1=None, 10=Extreme)", 1, 10, 5)
-        helpfulness = st.slider("How Helpful Was This Session? (1-10)", 1, 10, 5)
-        satisfaction = st.slider("Overall Satisfaction (1-10)", 1, 10, 5)
-        recommend = st.radio("Would You Recommend This?", ["Yes", "No"])
-        feedback = st.text_area("Additional Feedback")
+        st.markdown("### 😊 How do you feel now?")
+        mood_after = st.slider("Mood After Session", 1, 5, 3,
+                              help="1 = Very Sad, 5 = Very Happy")
         
-        submitted = st.form_submit_button("Complete Session")
+        st.markdown("### 😰 Current State")
+        anxiety_after = st.slider("Anxiety Level After Session", 1, 10, 5,
+                                  help="1 = No anxiety, 10 = Extreme anxiety")
+        stress_after = st.slider("Stress Level After Session", 1, 10, 5,
+                                 help="1 = No stress, 10 = Extreme stress")
+        
+        st.markdown("### 📊 Session Evaluation")
+        helpfulness = st.slider("How Helpful Was This Session?", 1, 10, 5,
+                               help="1 = Not helpful, 10 = Very helpful")
+        satisfaction = st.slider("Overall Satisfaction", 1, 10, 5,
+                                help="1 = Not satisfied, 10 = Very satisfied")
+        
+        st.markdown("### 👍 Recommendation")
+        recommend = st.radio("Would You Recommend This to Others?", 
+                           ["Yes", "No"],
+                           horizontal=True)
+        
+        st.markdown("### 💬 Additional Feedback")
+        feedback = st.text_area("Share your thoughts about the session",
+                               height=120,
+                               placeholder="What did you like? What could be improved?")
+        
+        st.markdown("<br>", unsafe_allow_html=True)
+        submitted = st.form_submit_button("✅ Complete Session", use_container_width=True, type="primary")
         
         if submitted:
             session = st.session_state.sessions[st.session_state.current_session_id]
@@ -296,18 +789,24 @@ def post_survey_form():
             }
             session['status'] = 'completed'
             st.session_state.session_status = 'completed'
-            st.success("Session completed! You can now export the data.")
+            st.success("✅ Thank you! Session completed successfully. You can now export the data.")
+            st.balloons()
             st.rerun()
 
 def main_app():
     """Main application interface"""
-    st.markdown('<div class="header"><h1>Peer to Peer Counselling Training</h1><p>Only Human Team</p></div>', unsafe_allow_html=True)
+    st.markdown("""
+    <div class='header'>
+        <h1 style='color: white; font-size: 2.5rem; margin-bottom: 0.5rem;'>Peer to Peer Counselling Training</h1>
+        <p style='color: white; font-size: 1.2rem; opacity: 0.95;'>Only Human Team - HCI Research Project</p>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Sidebar
     with st.sidebar:
-        st.header("Sessions")
+        st.markdown("<h2 style='color: #0066cc; font-size: 1.8rem; margin-bottom: 1rem;'>📋 Sessions</h2>", unsafe_allow_html=True)
         
-        if st.button("+ New Session"):
+        if st.button("➕ New Session", use_container_width=True, type="primary"):
             session_id = str(len(st.session_state.sessions) + 1)
             st.session_state.sessions[session_id] = {
                 'id': session_id,
@@ -322,83 +821,105 @@ def main_app():
                 },
                 'pre_survey': None,
                 'post_survey': None,
-                'status': 'pre_survey'
+                'status': 'pre_survey',
+                'session_start_time': None,  # Will be set when pre-survey is submitted
+                'session_end_time': None,
+                'session_duration': None
             }
             st.session_state.current_session_id = session_id
             st.session_state.messages = []
             st.session_state.session_status = 'pre_survey'
             st.rerun()
         
-        st.markdown("---")
+        st.markdown("<hr style='margin: 1.5rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
         
         # Display sessions
-        for sid, session in st.session_state.sessions.items():
-            if st.button(f"{session['name']} ({len(session['messages'])} messages)", key=f"session_{sid}"):
-                st.session_state.current_session_id = sid
-                st.session_state.messages = session['messages']
-                st.session_state.session_status = session['status']
-                st.rerun()
+        if st.session_state.sessions:
+            st.markdown("<h3 style='color: #333; font-size: 1.3rem; margin-bottom: 1rem;'>Your Sessions</h3>", unsafe_allow_html=True)
+            for sid, session in st.session_state.sessions.items():
+                status_emoji = "🟢" if session['status'] == 'active' else "✅" if session['status'] == 'completed' else "⏸️"
+                button_label = f"{status_emoji} {session['name']} ({len(session['messages'])} messages)"
+                
+                if st.button(button_label, key=f"session_{sid}", use_container_width=True):
+                    st.session_state.current_session_id = sid
+                    st.session_state.messages = session['messages']
+                    st.session_state.session_status = session['status']
+                    st.rerun()
+        else:
+            st.info("No sessions yet. Create one to get started!")
         
-        st.markdown("---")
+        st.markdown("<hr style='margin: 1.5rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
         
-        if st.button("Logout"):
+        if st.button("🚪 Logout", use_container_width=True):
             st.session_state.authenticated = False
             st.rerun()
     
     # Main content
     if not st.session_state.current_session_id:
-        st.info("Create a new session to begin counseling")
+        st.info("👈 Create a new session from the sidebar to begin counseling")
+        st.markdown("""
+        <div style='text-align: center; padding: 3rem; background-color: #f8f9fa; border-radius: 8px; margin: 2rem 0;'>
+            <h2 style='color: #0066cc;'>Welcome to the Counseling Training Platform</h2>
+            <p style='font-size: 1.2rem; color: #666; margin-top: 1rem;'>Get started by creating your first session</p>
+        </div>
+        """, unsafe_allow_html=True)
         return
     
     session = st.session_state.sessions[st.session_state.current_session_id]
     
-    # Settings
+    # Settings with better visibility
+    st.markdown("<h3 style='color: #333; font-size: 1.5rem; margin: 1.5rem 0 1rem 0;'>⚙️ Session Settings</h3>", unsafe_allow_html=True)
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
         empathy = st.selectbox("Empathy Model", ["cognitive", "emotional"], 
-                               index=0 if session['settings']['empathy'] == 'cognitive' else 1)
+                               index=0 if session['settings']['empathy'] == 'cognitive' else 1,
+                               help="Choose the type of empathy response")
         session['settings']['empathy'] = empathy
     
     with col2:
         tone = st.selectbox("Tone", ["formal", "casual", "questionnaire"],
-                           index=["formal", "casual", "questionnaire"].index(session['settings']['tone']))
+                           index=["formal", "casual", "questionnaire"].index(session['settings']['tone']),
+                           help="Select conversation tone")
         session['settings']['tone'] = tone
     
     with col3:
         gender = st.selectbox("Gender", ["neutral", "male", "female", "non-binary"],
-                             index=["neutral", "male", "female", "non-binary"].index(session['settings']['gender']))
+                             index=["neutral", "male", "female", "non-binary"].index(session['settings']['gender']),
+                             help="Counselor gender perspective")
         session['settings']['gender'] = gender
     
     with col4:
         age = st.selectbox("Age Group", ["adolescent", "young-adult", "adult", "senior"],
-                          index=["adolescent", "young-adult", "adult", "senior"].index(session['settings']['age']))
+                          index=["adolescent", "young-adult", "adult", "senior"].index(session['settings']['age']),
+                          help="Your age group")
         session['settings']['age'] = age
     
-    st.markdown("---")
+    st.markdown("<hr style='margin: 2rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
     
-    # Action buttons
+    # Action buttons with better styling
+    st.markdown("<h3 style='color: #333; font-size: 1.5rem; margin: 1.5rem 0 1rem 0;'>📤 Actions</h3>", unsafe_allow_html=True)
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        if st.button("End Session"):
+        if st.button("⏹️ End Session", use_container_width=True):
             if session['status'] == 'active':
                 st.session_state.session_status = 'post_survey'
                 st.rerun()
     
     with col2:
-        if st.button("Export Report"):
-            st.info("HTML report generation coming soon")
+        if st.button("📄 Export Report", use_container_width=True):
+            st.info("💡 HTML report generation coming soon")
     
     with col3:
-        if st.button("Export CSV"):
-            st.info("CSV export coming soon")
+        if st.button("📊 Export CSV", use_container_width=True):
+            st.info("💡 CSV export coming soon")
     
     with col4:
-        if st.button("Export All Data"):
-            st.info("All data export coming soon")
+        if st.button("📈 Export All Data", use_container_width=True):
+            st.info("💡 All data export coming soon")
     
-    st.markdown("---")
+    st.markdown("<hr style='margin: 2rem 0; border: 1px solid #dee2e6;'>", unsafe_allow_html=True)
     
     # Show appropriate content based on status
     if st.session_state.session_status == 'pre_survey':
@@ -407,19 +928,79 @@ def main_app():
         post_survey_form()
     elif st.session_state.session_status == 'active':
         # Chat interface
-        st.subheader(f"Session: {session['name']}")
+        st.markdown(f"<h2 style='color: #0066cc; font-size: 2rem; margin-bottom: 1rem;'>💬 {session['name']}</h2>", unsafe_allow_html=True)
         
-        # Display messages
+        # Display session timer with JavaScript for real-time updates
+        if session.get('session_start_time'):
+            try:
+                start_time = datetime.fromisoformat(session['session_start_time'])
+                start_timestamp = int(start_time.timestamp() * 1000)  # Convert to milliseconds
+                
+                st.markdown(f"""
+                <div style='background-color: #e3f2fd; padding: 1.2rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 6px solid #0066cc; box-shadow: 0 2px 4px rgba(0,0,0,0.1);'>
+                    <h4 style='margin: 0; color: #0066cc; font-size: 1.4rem; font-weight: 800;'>
+                        ⏱️ Session Time: <span id="timer" style='color: #000000; font-family: monospace; font-size: 1.5rem;'>00:00:00</span>
+                    </h4>
+                    <p style='margin: 0.5rem 0 0 0; color: #666; font-size: 0.95rem;'>Started: {start_time.strftime('%I:%M %p on %B %d, %Y')}</p>
+                </div>
+                
+                <script>
+                    const startTime = {start_timestamp};
+                    
+                    function updateTimer() {{
+                        const now = Date.now();
+                        const elapsed = Math.floor((now - startTime) / 1000);
+                        
+                        const hours = Math.floor(elapsed / 3600);
+                        const minutes = Math.floor((elapsed % 3600) / 60);
+                        const seconds = elapsed % 60;
+                        
+                        const timeString = 
+                            String(hours).padStart(2, '0') + ':' +
+                            String(minutes).padStart(2, '0') + ':' +
+                            String(seconds).padStart(2, '0');
+                        
+                        const timerElement = document.getElementById('timer');
+                        if (timerElement) {{
+                            timerElement.textContent = timeString;
+                        }}
+                    }}
+                    
+                    // Update immediately
+                    updateTimer();
+                    
+                    // Update every second
+                    setInterval(updateTimer, 1000);
+                </script>
+                """, unsafe_allow_html=True)
+            except Exception as e:
+                st.warning(f"⚠️ Timer error: {e}")
+        
+        # Display messages with improved styling
         for msg in session['messages']:
             if msg['role'] == 'user':
-                st.markdown(f'<div class="user-message"><b>You:</b><br>{msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f"""
+                <div class="user-message">
+                    <b>You:</b><br>
+                    <span style='font-size: 1.05rem; line-height: 1.6;'>{msg["content"]}</span>
+                </div>
+                """, unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="bot-message"><b>Psychiatrist:</b><br>{msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f"""
+                <div class="bot-message">
+                    <b>Psychiatrist:</b><br>
+                    <span style='font-size: 1.05rem; line-height: 1.6;'>{msg["content"]}</span>
+                </div>
+                """, unsafe_allow_html=True)
         
-        # Message input
+        # Message input with better UX
+        st.markdown("<h3 style='color: #333; font-size: 1.3rem; margin-top: 2rem;'>✍️ Your Message</h3>", unsafe_allow_html=True)
         with st.form("message_form", clear_on_submit=True):
-            user_input = st.text_area("Your message", key="user_input", height=100)
-            submitted = st.form_submit_button("Send")
+            user_input = st.text_area("Type your message here...", 
+                                     key="user_input", 
+                                     height=120,
+                                     placeholder="Share your thoughts and feelings...")
+            submitted = st.form_submit_button("📤 Send Message", use_container_width=True, type="primary")
             
             if submitted and user_input:
                 # Add user message
@@ -432,7 +1013,7 @@ def main_app():
                 session['messages'].append(user_msg)
                 
                 # Get AI response
-                with st.spinner("Thinking..."):
+                with st.spinner("🤔 Thinking..."):
                     response = chat_with_ai(
                         user_input,
                         session['settings']['empathy'],
@@ -453,8 +1034,13 @@ def main_app():
                 
                 st.rerun()
     else:
-        st.success("Session completed!")
-        st.write("You can now export the session data using the buttons above.")
+        st.success("✅ Session completed successfully!")
+        st.markdown("""
+        <div style='background-color: #e8f5e9; padding: 2rem; border-radius: 8px; border-left: 5px solid #4caf50; margin: 2rem 0;'>
+            <h3 style='color: #2e7d32; margin-bottom: 1rem;'>What's Next?</h3>
+            <p style='font-size: 1.1rem; color: #333;'>You can now export the session data using the buttons above.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # Main entry point
 if not st.session_state.authenticated:
