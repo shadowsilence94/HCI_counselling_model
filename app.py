@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, jsonify, send_file, make_resp
 import requests
 import os
 import json
+import csv
+import re
 from datetime import datetime
 from dotenv import load_dotenv
 from io import BytesIO, StringIO
@@ -64,6 +66,57 @@ CRITICAL GUIDELINES:
 - Vary your responses - sometimes validate, sometimes reflect, sometimes offer perspective
 - Sound like a real person, not an AI asking endless questions
 If crisis detected, recommend immediate professional help."""
+
+def analyze_empathy_markers(text):
+    """
+    Analyze text for linguistic empathy markers
+    Returns counts of different empathy indicators
+    """
+    if not text:
+        return {
+            'reflective_statements': 0,
+            'open_ended_questions': 0,
+            'validation_phrases': 0,
+            'total_empathy_markers': 0
+        }
+    
+    text_lower = text.lower()
+    
+    # Reflective statement patterns
+    reflective_patterns = [
+        r'\bi understand\b', r'\bit sounds like\b', r'\bwhat i\'m hearing\b',
+        r'\bseems like\b', r'\bappears that\b', r'\bi sense\b',
+        r'\bi can see\b', r'\byou feel\b', r'\byou\'re feeling\b'
+    ]
+    
+    # Open-ended question patterns
+    open_question_patterns = [
+        r'\bhow do\b', r'\bhow did\b', r'\bhow would\b', r'\bhow are\b',
+        r'\bwhat is\b', r'\bwhat are\b', r'\bwhat would\b', r'\bwhat do\b',
+        r'\bcan you tell me\b', r'\bcould you explain\b', r'\bwould you share\b',
+        r'\btell me more\b', r'\bhelp me understand\b'
+    ]
+    
+    # Validation phrase patterns
+    validation_patterns = [
+        r'\bvalid\b', r'\bnormal to feel\b', r'\bmakes sense\b',
+        r'\bunderstandable\b', r'\breasonable\b', r'\blegitimate\b',
+        r'\bthat\'s okay\b', r'\bit\'s okay\b', r'\byou\'re right\b'
+    ]
+    
+    # Count matches
+    reflective_count = sum(1 for pattern in reflective_patterns if re.search(pattern, text_lower))
+    question_count = sum(1 for pattern in open_question_patterns if re.search(pattern, text_lower))
+    validation_count = sum(1 for pattern in validation_patterns if re.search(pattern, text_lower))
+    
+    total = reflective_count + question_count + validation_count
+    
+    return {
+        'reflective_statements': reflective_count,
+        'open_ended_questions': question_count,
+        'validation_phrases': validation_count,
+        'total_empathy_markers': total
+    }
 
 @app.route('/')
 def home():
@@ -523,6 +576,213 @@ def export_session(session_id):
     response.headers['Content-Type'] = 'text/html'
     response.headers['Content-Disposition'] = f'attachment; filename=session_{session_id}_complete_report.html'
     return response
+
+@app.route('/export/csv/session/<session_id>', methods=['GET'])
+@login_required
+def export_session_csv(session_id):
+    """Export individual session as CSV with message-level analysis"""
+    if session_id not in sessions:
+        return jsonify({'error': 'Session not found'}), 404
+    
+    session = sessions[session_id]
+    
+    # Create CSV in memory
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Headers
+    writer.writerow([
+        'Session_ID', 'Session_Name', 'Message_ID', 'Timestamp', 
+        'Role', 'Content', 'Word_Count', 'Rating',
+        'Reflective_Statements', 'Open_Questions', 'Validation_Phrases', 'Total_Empathy_Markers',
+        'Empathy_Model', 'Tone', 'Gender', 'Age'
+    ])
+    
+    # Process each message
+    for idx, msg in enumerate(session['messages']):
+        # Analyze empathy markers for assistant messages
+        empathy_data = {'reflective_statements': '', 'open_ended_questions': '', 
+                       'validation_phrases': '', 'total_empathy_markers': ''}
+        
+        if msg['role'] == 'assistant':
+            empathy_analysis = analyze_empathy_markers(msg['content'])
+            empathy_data = empathy_analysis
+        
+        word_count = len(msg['content'].split()) if msg['content'] else 0
+        
+        writer.writerow([
+            session['id'],
+            session['name'],
+            idx + 1,
+            msg.get('timestamp', ''),
+            msg['role'],
+            msg['content'],
+            word_count,
+            msg.get('rating', ''),
+            empathy_data.get('reflective_statements', ''),
+            empathy_data.get('open_ended_questions', ''),
+            empathy_data.get('validation_phrases', ''),
+            empathy_data.get('total_empathy_markers', ''),
+            session['settings']['empathy'],
+            session['settings']['tone'],
+            session['settings']['gender'],
+            session['settings']['age']
+        ])
+    
+    # Prepare response
+    output.seek(0)
+    return send_file(
+        BytesIO(output.getvalue().encode('utf-8')),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name=f'session_{session_id}_messages.csv'
+    )
+
+@app.route('/export/csv/all-sessions', methods=['GET'])
+@login_required
+def export_all_sessions_csv():
+    """Export all completed sessions for research analysis"""
+    
+    # Create CSV in memory
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Comprehensive headers for research data
+    writer.writerow([
+        # Session Metadata
+        'Session_ID', 'Session_Name', 'Session_Date', 'Session_Status',
+        'Session_Duration_Seconds', 'Session_Duration_Display',
+        'Empathy_Model', 'Tone', 'Gender', 'Age',
+        
+        # Pre-Survey Data
+        'Pre_Mood', 'Pre_Anxiety', 'Pre_Stress', 'Pre_Motivation', 'Pre_Concerns',
+        
+        # Post-Survey Data
+        'Post_Mood', 'Post_Anxiety', 'Post_Stress', 
+        'Post_Helpfulness', 'Post_Satisfaction', 'Post_Would_Recommend', 'Post_Feedback',
+        
+        # Change Scores
+        'Mood_Change', 'Anxiety_Reduction', 'Stress_Reduction',
+        
+        # Session Statistics
+        'Total_Messages', 'User_Messages', 'Assistant_Messages',
+        'Rated_Messages', 'Average_Rating',
+        
+        # Empathy Markers (Session Totals)
+        'Total_Reflective_Statements', 'Total_Open_Questions', 
+        'Total_Validation_Phrases', 'Total_Empathy_Markers',
+        'Avg_Empathy_Markers_Per_Response'
+    ])
+    
+    # Process each completed session
+    for session_id, session in sessions.items():
+        if session.get('status') != 'completed':
+            continue
+            
+        pre_survey = session.get('pre_survey', {})
+        post_survey = session.get('post_survey', {})
+        
+        # Calculate duration
+        duration_seconds = session.get('session_duration', 0)
+        duration_minutes = duration_seconds // 60
+        duration_remaining = duration_seconds % 60
+        duration_display = f"{duration_minutes}m {duration_remaining}s"
+        
+        # Calculate change scores
+        mood_change = ''
+        anxiety_reduction = ''
+        stress_reduction = ''
+        
+        if pre_survey and post_survey:
+            try:
+                mood_change = int(post_survey.get('mood_after', 0)) - int(pre_survey.get('mood', 0))
+                anxiety_reduction = int(pre_survey.get('anxiety_level', 0)) - int(post_survey.get('anxiety_level_after', 0))
+                stress_reduction = int(pre_survey.get('stress_level', 0)) - int(post_survey.get('stress_level_after', 0))
+            except (ValueError, TypeError):
+                pass
+        
+        # Calculate message statistics
+        messages = session.get('messages', [])
+        total_messages = len(messages)
+        user_messages = len([m for m in messages if m['role'] == 'user'])
+        assistant_messages = total_messages - user_messages
+        rated_messages = [m for m in messages if m.get('rating')]
+        avg_rating = sum(m['rating'] for m in rated_messages) / len(rated_messages) if rated_messages else ''
+        
+        # Calculate empathy markers
+        total_reflective = 0
+        total_open_q = 0
+        total_validation = 0
+        total_markers = 0
+        
+        for msg in messages:
+            if msg['role'] == 'assistant':
+                analysis = analyze_empathy_markers(msg['content'])
+                total_reflective += analysis['reflective_statements']
+                total_open_q += analysis['open_ended_questions']
+                total_validation += analysis['validation_phrases']
+                total_markers += analysis['total_empathy_markers']
+        
+        avg_markers_per_response = total_markers / assistant_messages if assistant_messages > 0 else 0
+        
+        # Write row
+        writer.writerow([
+            # Session Metadata
+            session['id'],
+            session['name'],
+            session.get('created', ''),
+            session.get('status', ''),
+            duration_seconds,
+            duration_display,
+            session['settings']['empathy'],
+            session['settings']['tone'],
+            session['settings']['gender'],
+            session['settings']['age'],
+            
+            # Pre-Survey
+            pre_survey.get('mood', ''),
+            pre_survey.get('anxiety_level', ''),
+            pre_survey.get('stress_level', ''),
+            pre_survey.get('motivation', ''),
+            pre_survey.get('concerns', ''),
+            
+            # Post-Survey
+            post_survey.get('mood_after', ''),
+            post_survey.get('anxiety_level_after', ''),
+            post_survey.get('stress_level_after', ''),
+            post_survey.get('helpfulness', ''),
+            post_survey.get('satisfaction', ''),
+            post_survey.get('would_recommend', ''),
+            post_survey.get('feedback', ''),
+            
+            # Change Scores
+            mood_change,
+            anxiety_reduction,
+            stress_reduction,
+            
+            # Statistics
+            total_messages,
+            user_messages,
+            assistant_messages,
+            len(rated_messages),
+            f"{avg_rating:.2f}" if avg_rating != '' else '',
+            
+            # Empathy Markers
+            total_reflective,
+            total_open_q,
+            total_validation,
+            total_markers,
+            f"{avg_markers_per_response:.2f}"
+        ])
+    
+    # Prepare response
+    output.seek(0)
+    return send_file(
+        BytesIO(output.getvalue().encode('utf-8')),
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name=f'all_sessions_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+    )
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5001))

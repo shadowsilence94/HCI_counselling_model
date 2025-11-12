@@ -12,8 +12,8 @@
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #f4f4f4;
             height: 100vh;
             overflow: hidden;
         }
@@ -25,18 +25,19 @@
         
         .sidebar {
             width: 280px;
-            background: #2c3e50;
+            background: #333;
             color: white;
             display: flex;
             flex-direction: column;
             transition: transform 0.3s ease;
             z-index: 1000;
+            border-right: 2px solid #222;
         }
         
         .sidebar-header {
             padding: 20px;
-            background: #1a252f;
-            border-bottom: 1px solid #34495e;
+            background: #222;
+            border-bottom: 2px solid #444;
         }
         
         .sidebar-header h2 {
@@ -47,17 +48,18 @@
         .new-session-btn {
             width: 100%;
             padding: 10px;
-            background: #667eea;
+            background: #4a4a4a;
             color: white;
-            border: none;
-            border-radius: 8px;
+            border: 1px solid #666;
+            border-radius: 3px;
             cursor: pointer;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: normal;
+            font-family: Georgia, serif;
         }
         
         .new-session-btn:hover {
-            background: #5568d3;
+            background: #555;
         }
         
         .sessions-list {
@@ -69,18 +71,20 @@
         .session-item {
             padding: 12px;
             margin-bottom: 8px;
-            background: #34495e;
-            border-radius: 8px;
+            background: #444;
+            border: 1px solid #555;
+            border-radius: 0;
             cursor: pointer;
             transition: all 0.2s;
         }
         
         .session-item:hover {
-            background: #415b76;
+            background: #555;
         }
         
         .session-item.active {
-            background: #667eea;
+            background: #666;
+            border-left: 3px solid #888;
         }
         
         .session-name {
@@ -110,14 +114,17 @@
         }
         
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #2c2c2c;
             color: white;
-            padding: 15px 20px;
+            padding: 20px 30px;
+            border-bottom: 3px solid #444;
         }
         
         .header h1 {
-            font-size: 20px;
-            margin-bottom: 5px;
+            font-size: 22px;
+            margin-bottom: 8px;
+            font-weight: normal;
+            font-family: Georgia, serif;
         }
         
         .header .team {
@@ -132,21 +139,22 @@
             top: 15px;
             left: 15px;
             z-index: 1001;
-            background: #667eea;
+            background: #444;
             color: white;
-            border: none;
+            border: 1px solid #666;
             padding: 10px 15px;
-            border-radius: 8px;
+            border-radius: 0;
             cursor: pointer;
-            font-size: 18px;
+            font-size: 14px;
+            font-family: Georgia, serif;
         }
         
         .controls {
-            padding: 12px 15px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            background: #e8e8e8;
+            border-bottom: 2px solid #ccc;
             display: flex;
-            gap: 10px;
+            gap: 15px;
             flex-wrap: wrap;
             align-items: center;
             overflow-x: auto;
@@ -160,34 +168,37 @@
         }
         
         .control-group label {
-            font-size: 11px;
-            font-weight: 600;
-            color: #555;
+            font-size: 12px;
+            font-weight: normal;
+            color: #333;
             white-space: nowrap;
+            font-family: Georgia, serif;
         }
         
         .control-group select {
-            padding: 6px 10px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 12px;
+            padding: 6px 12px;
+            border: 1px solid #999;
+            border-radius: 0;
+            font-size: 13px;
             background: white;
+            font-family: Georgia, serif;
         }
         
         .export-btn {
-            padding: 6px 12px;
-            background: #28a745;
+            padding: 8px 16px;
+            background: #555;
             color: white;
-            border: none;
-            border-radius: 6px;
+            border: 1px solid #333;
+            border-radius: 0;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: normal;
             white-space: nowrap;
+            font-family: Georgia, serif;
         }
         
         .export-btn:hover {
-            background: #218838;
+            background: #666;
         }
         
         .chat-box {
@@ -616,7 +627,7 @@
     </style>
 </head>
 <body>
-    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">Menu</button>
     
     <div class="container">
         <div class="sidebar" id="sidebar">
@@ -674,22 +685,22 @@
                     </div>
                     
                     <div class="control-group" style="margin-left: auto;">
-                        <div id="sessionTimer" style="display: none; padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: 600; font-size: 14px;">
-                            ⏱️ <span id="timerDisplay">00:00</span>
+                        <div id="sessionTimer" style="display: none; padding: 8px 16px; background: #444; color: white; border: 1px solid #666; font-weight: normal; font-size: 13px;">
+                            Time: <span id="timerDisplay">00:00</span>
                         </div>
                     </div>
                 </div>
                 
-                <button class="export-btn" onclick="endSession()">🏁 End Session</button>
-                <button class="export-btn" onclick="exportSession()" style="background: #28a745;">📄 Export Report</button>
-                <button class="export-btn" onclick="exportSessionCSV()" style="background: #17a2b8;">📊 Export CSV</button>
-                <button class="export-btn" onclick="exportAllSessionsCSV()" style="background: #6f42c1;">📈 Export All Data</button>
-                <button class="export-btn" onclick="logout()" style="background: #dc3545;">🚪 Logout</button>
+                <button class="export-btn" onclick="endSession()">End Session</button>
+                <button class="export-btn" onclick="exportSession()">Export Report</button>
+                <button class="export-btn" onclick="exportSessionCSV()">Export CSV</button>
+                <button class="export-btn" onclick="exportAllSessionsCSV()">Export All Data</button>
+                <button class="export-btn" onclick="logout()">Logout</button>
             </div>
             
             <div class="chat-box" id="chatBox">
                 <div class="empty-state">
-                    <h2>👋 Welcome!</h2>
+                    <h2>Welcome</h2>
                     <p>Create a new session to start counselling</p>
                 </div>
             </div>
@@ -1064,7 +1075,7 @@
             chatBox.innerHTML = '';
             
             if (data.session.messages.length === 0 && isActive) {
-                chatBox.innerHTML = '<div class="empty-state"><h2>👋 Ready to chat!</h2><p>Start your counseling session by typing a message</p></div>';
+                chatBox.innerHTML = '<div class="empty-state"><h2>Ready to chat!</h2><p>Start your counseling session by typing a message</p></div>';
             }
             
             data.session.messages.forEach((msg, index) => {
@@ -1092,7 +1103,7 @@
                 currentSessionId = null;
                 currentSessionStatus = null;
                 hideTimer();
-                document.getElementById('chatBox').innerHTML = '<div class="empty-state"><h2>👋 Welcome!</h2><p>Create a new session to start counselling</p></div>';
+                document.getElementById('chatBox').innerHTML = '<div class="empty-state"><h2>Welcome</h2><p>Create a new session to start counselling</p></div>';
                 document.getElementById('userInput').disabled = true;
                 document.getElementById('sendBtn').disabled = true;
             }
